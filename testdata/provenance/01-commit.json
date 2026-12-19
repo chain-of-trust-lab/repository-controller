@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "SourceCommittedCredential"
   ],
-  "issuer": "did:sov:6StKqB4QruRydr4JA8WQMT",
+  "issuer": "did:sov:VYThQqghPQKZrDNCTw4oH6",
   "issuanceDate": "2026-11-19T09:14:22Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -32,9 +32,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:6StKqB4QruRydr4JA8WQMT#key-1",
+    "verificationMethod": "did:sov:VYThQqghPQKZrDNCTw4oH6#key-1",
     "created": "2026-11-19T09:14:22+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..lKcVbCxZA4weafsM_0iN4j4wqwEtDU1sEq_-onqOIsjHN1XPTEcKbxPdcojjBkxMp2icZKPCHZSlFQ1TQ7FXAw"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..1kJ78ykIzs0YP-ANFiLreTBo6xfkebslTGe5OiN9iGEpMAM-HmqkDD5b96a0ChQH0h_tiDGjbilWU9Ky6QB5AA"
   }
 }

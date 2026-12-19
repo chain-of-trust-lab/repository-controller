@@ -142,15 +142,19 @@ func settle(t *testing.T, c *controller) {
 }
 
 func TestTheControllerAgainstAFakeAgent(t *testing.T) {
-	maintainerRole, builderRole, testerRole, custodian := roleCredential(t, "AuthorizedMaintainer"), roleCredential(t, "Builder"), roleCredential(t, "Tester"), roleCredential(t, custodianRole)
+	pair := func(name string) []*credential {
+		return []*credential{roleCredential(t, organization, name), roleCredential(t, repository, name)}
+	}
+	maintainerRoles, builderRoles, testerRoles := pair("AuthorizedMaintainer"), pair("Builder"), pair("Tester")
+	custodian := roleCredential(t, organization, custodianRole)
 	chain := load(t, "testdata/provenance/*.json")
-	maintainer, build, tester, project := maintainerRole.Subject.ID, builderRole.Subject.ID, testerRole.Subject.ID, custodian.Subject.ID
+	maintainer, build, tester := maintainerRoles[0].Subject.ID, builderRoles[0].Subject.ID, testerRoles[0].Subject.ID
 	intruder := "did:sov:XntruderDid22222222222"
 
-	agent := newFakeAgent(project)
-	agent.wallet = []storedCredential{{RecordID: "record-project-role", Value: custodian.raw}}
+	agent := newFakeAgent(repository)
+	agent.wallet = []storedCredential{{RecordID: "record-repository-role", Value: custodian.raw}}
 	for name, did := range map[string]string{"organization": organization, "maintainer": maintainer, "build": build, "test": tester, "intruder": intruder} {
-		// as ACA-Py records a connection the other agent requested to the project's public DID: their_public_did empty,
+		// as ACA-Py records a connection the other agent requested to the repository's public DID: their_public_did empty,
 		// their_did the bare ID of the other agent's public DID
 		agent.connections[name] = connection{ID: name, State: "active", TheirDID: strings.TrimPrefix(did, "did:sov:")}
 	}
@@ -168,21 +172,38 @@ func TestTheControllerAgainstAFakeAgent(t *testing.T) {
 		t.Fatalf("role requests sent to %v", asked)
 	}
 
-	present := func(connection string, role *credential, signer string) {
+	present := func(connection string, roles []*credential, signer string) {
 		p := agent.presentations[asked[connection]]
-		vp, _ := json.Marshal(map[string]any{"verifiableCredential": []json.RawMessage{role.raw}, "proof": map[string]any{"verificationMethod": signer + "#key-1"}})
+		var raw []json.RawMessage
+		for _, r := range roles {
+			raw = append(raw, r.raw)
+		}
+		vp, _ := json.Marshal(map[string]any{"verifiableCredential": raw, "proof": map[string]any{"verificationMethod": signer + "#key-1"}})
 		p.State, p.ByFormat.Presentation.DIF = "presentation-received", vp
 	}
-	present("maintainer", maintainerRole, maintainer)
-	present("build", builderRole, build)
-	present("test", testerRole, tester)
-	present("intruder", builderRole, intruder)
+	present("maintainer", maintainerRoles, maintainer)
+	present("build", builderRoles, build)
+	present("test", testerRoles[:1], tester)
+	present("intruder", builderRoles, intruder)
 	settle(t, c)
 	if reason := agent.reports[asked["intruder"]]; !strings.Contains(reason, "not a role credential") {
 		t.Fatalf("the intruder's presentation was not refused: %q", reason)
 	}
-	if len(agent.wallet) != 4 {
-		t.Fatalf("the wallet holds %d credentials, want the project's and 3 registered roles", len(agent.wallet))
+	if reason := agent.reports[asked["test"]]; !strings.Contains(reason, "one role credential from") {
+		t.Fatalf("the tester's presentation without the repository's credential was not refused: %q", reason)
+	}
+	if len(agent.wallet) != 5 {
+		t.Fatalf("the wallet holds %d credentials, want the repository's and 2 registered pairs", len(agent.wallet))
+	}
+	for id, p := range agent.presentations {
+		if p.ConnectionID == "test" && p.role == "verifier" && p.State == "request-sent" {
+			asked["test"] = id
+		}
+	}
+	present("test", testerRoles, tester)
+	settle(t, c)
+	if len(agent.wallet) != 7 {
+		t.Fatalf("the wallet holds %d credentials, want the repository's and 3 registered pairs", len(agent.wallet))
 	}
 
 	offerFrom := func(connection string, vc *credential) string {
@@ -239,7 +260,8 @@ func TestTheControllerAgainstAFakeAgent(t *testing.T) {
 	}
 	dif := sent["dif"].(map[string]any)
 	records := dif["record_ids"].(map[string]any)
-	if dif["issuer_id"] != project || len(records["provenance"].([]any)) != 1 || len(records["roles"].([]any)) != 1 {
+	// the repository's own role credential and the builder's two
+	if dif["issuer_id"] != repository || len(records["provenance"].([]any)) != 1 || len(records["roles"].([]any)) != 3 {
 		t.Fatalf("unexpected presentation: %v", dif)
 	}
 	if reason := agent.reports[denied]; !strings.Contains(reason, "may not receive") {
@@ -256,7 +278,7 @@ func TestSenderIsTheOtherAgentsDidSovDID(t *testing.T) {
 	}{
 		{"their_did of a connection the other agent requested", connection{TheirDID: id}, "did:sov:" + id},
 		{"their_did already qualified", connection{TheirDID: "did:sov:" + id}, "did:sov:" + id},
-		{"their_public_did of a connection the project requested", connection{TheirPublicDID: id, TheirDID: "did:peer:4zQm"}, "did:sov:" + id},
+		{"their_public_did of a connection the repository requested", connection{TheirPublicDID: id, TheirDID: "did:peer:4zQm"}, "did:sov:" + id},
 		{"a peer DID", connection{TheirDID: "did:peer:2.Ez6LS"}, ""},
 		{"a DID of another method", connection{TheirDID: "did:web:example.org"}, ""},
 		{"no DID", connection{}, ""},
@@ -296,14 +318,14 @@ func answerable(body map[string]any) error {
 	return nil
 }
 
-func TestTheRoleRequestAsksForARoleFromTheOrganization(t *testing.T) {
+func TestTheRoleRequestAsksForTheRolesFromTheOrganizationAndTheRepository(t *testing.T) {
 	c := testController(t)
 	request := c.roleRequest()
 	if err := answerable(map[string]any{"presentation_request": map[string]any{"dif": request}}); err != nil {
 		t.Fatalf("ACA-Py could not answer the role request: %v", err)
 	}
 	data, _ := json.Marshal(request)
-	for _, want := range []string{`"proof_type":["Ed25519Signature2018"]`, `"path":["$.issuer"]`, `"const":"` + c.trustAnchor + `"`, roleURI} {
+	for _, want := range []string{`"proof_type":["Ed25519Signature2018"]`, `"path":["$.issuer"]`, `"const":"` + c.trustAnchor + `"`, `"const":"` + c.self + `"`, roleURI} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("the role request lacks %s: %s", want, data)
 		}
@@ -317,5 +339,62 @@ func TestARequestWithoutConstraintsIsRefused(t *testing.T) {
 	}
 	if _, _, _, err := parseRequest(definition); err == nil || !strings.Contains(err.Error(), "constraints.fields") {
 		t.Fatalf("parseRequest() error = %v, want one about constraints.fields", err)
+	}
+}
+
+func TestARolePairIsRegisteredOnlyIfItHolds(t *testing.T) {
+	build := roleCredential(t, organization, "Builder").Subject.ID
+	changed := func(vc *credential, change func(subject map[string]any)) *credential {
+		var document map[string]any
+		_ = json.Unmarshal(vc.raw, &document)
+		change(document["credentialSubject"].(map[string]any))
+		raw, _ := json.Marshal(document)
+		parsed, err := parseCredential(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return parsed
+	}
+	fromOrganization, fromRepository := roleCredential(t, organization, "Builder"), roleCredential(t, repository, "Builder")
+	cases := []struct {
+		name   string
+		roles  []*credential
+		reason string
+	}{
+		{"the organization's names a repository", []*credential{
+			changed(fromOrganization, func(s map[string]any) { s["scope"] = fromRepository.Subject.Scope }), fromRepository,
+		}, "must name none"},
+		{"the repository's names another repository", []*credential{
+			fromOrganization, changed(fromRepository, func(s map[string]any) { s["scope"] = "https://github.com/someone/else" }),
+		}, "not https://github.com/chain-of-trust-lab/rest-api"},
+		{"the roles differ", []*credential{
+			fromOrganization, changed(fromRepository, func(s map[string]any) { s["role"] = "Deployer" }),
+		}, "but the repository grants Deployer"},
+		{"two from the organization", []*credential{fromOrganization, fromOrganization}, "two role credentials"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			agent := newFakeAgent(repository)
+			var raw []json.RawMessage
+			for _, r := range tc.roles {
+				raw = append(raw, r.raw)
+			}
+			vp, _ := json.Marshal(map[string]any{"verifiableCredential": raw, "proof": map[string]any{"verificationMethod": build + "#key-1"}})
+			exchange := &fakePresentation{presentationExchange: presentationExchange{ID: "verifier-1", State: "presentation-received"}, role: "verifier"}
+			exchange.ByFormat.Presentation.DIF = vp
+			agent.presentations[exchange.ID] = exchange
+			server := httptest.NewServer(agent)
+			defer server.Close()
+			c := testController(t)
+			c.agent = newACAPy(server.URL, "admin-key")
+
+			err := c.registerRole(context.Background(), exampleWallet(t), exchange.presentationExchange, build)
+			if err == nil || !strings.Contains(err.Error(), tc.reason) {
+				t.Fatalf("got %v, want an error with %q", err, tc.reason)
+			}
+			if len(agent.wallet) != 0 {
+				t.Fatalf("stored %d credentials of a refused pair", len(agent.wallet))
+			}
+		})
 	}
 }

@@ -1,10 +1,10 @@
-# project-controller
+# repository-controller
 
-project-controller is the controller of the project agent. The project agent is the Release Custodian of the chain of
-trust in the master thesis "Enhancing Software Supply Chain Security Through Verifiable Identity Chains and
-Impersonation Prevention" at TU Berlin.
+repository-controller is the controller of the repository agent. The repository agent acts for one repository and holds
+the Release Custodian role of the Verifiable identity chain in the master thesis "Enhancing Software Supply Chain
+Security Through Verifiable Identity Chains and Impersonation Prevention" at TU Berlin.
 
-The project agent runs ACA-Py 1.6.2 and holds every provenance credential of a pipeline run. The agent accepts no
+The repository agent runs ACA-Py 1.6.2 and holds every provenance credential of a pipeline run. The agent accepts no
 credential and answers no presentation request by itself. The controller makes both decisions. ACA-Py calls the
 controller through webhooks, and the controller drives the agent through the admin API on the same machine.
 
@@ -20,14 +20,28 @@ Related repositories:
 
 ### Registers roles
 
-The controller asks every agent connected with a public DID, except the organization, to present its role credential
-with present-proof v2 and DIF. It stores the role credential only if all of these hold:
+Each actor holds two role credentials for the same role: one from the organization, which names no repository, and one
+from the repository, whose `scope` is the repository. Together with the repository's own Release Custodian credential
+from the organization, they form the actor's part of the Chain of Authority:
+
+```
+Organization ──────────────────────────────▶ actor   (names no repository)
+     │
+     └─▶ Repository ───────────────────────▶ actor   (scope: the repository)
+         (Release Custodian, scope: the repository)
+```
+
+The controller asks every agent connected with a public DID, except the organization, to present both role credentials
+with present-proof v2 and DIF, one input descriptor per issuer. It stores the pair only if all of these hold:
 
 - ACA-Py verifies the presentation.
 - The agent's own DID signed the presentation.
-- The organization, `ORGANIZATION_DID`, issued the role credential to that DID.
+- The presentation holds one role credential from the organization, `ORGANIZATION_DID`, and one from the repository
+  agent's own DID, both about that agent and both for the same role.
+- The organization's credential has no `scope`. The repository's credential has the `scope` of the repository agent's
+  own Release Custodian credential.
 
-The bootstrap in `network` answers these requests for the agents.
+The bootstrap in `network` issues the repository's credentials and answers these requests for the agents.
 
 ### Accepts provenance credentials
 
@@ -36,8 +50,8 @@ following, in this order:
 
 1. The credential matches the published provenance JSON Schema.
 2. Its `issuer` is the public DID of the agent that sent it.
-3. The issuer holds a registered role for the credential's type, and the role's `scope` equals
-   `pipelineRun.repository`.
+3. The issuer holds both registered role credentials for the credential's type, and the `scope` of the repository's
+   credential and of the repository agent's own credential equals `pipelineRun.repository`.
 4. The credential is the next step of its run. It follows the run order of provenance/v1. Its `previousCredential`
    names the run's last credential with the right RFC 8785 `credentialDigest`. It has the same `pipelineRun` and the
    same artifact as that credential. A build credential instead names the previous artifact in `inputs`.
@@ -55,12 +69,13 @@ A verifier receives only the credentials its role needs:
 | Builder | SourceCommitted or PackagePublished | that credential |
 | Tester | PackageBuilt or ImageBuilt | that credential |
 | Publisher | PackageTested or ImageTested | that credential |
-| Release Approver | ImagePublished | ImagePublished |
-| Deploy Gate | the whole chain | ImageApproved |
+| Gatekeeper | ImagePublished | ImagePublished |
+| Deployer | the whole Chain of Provenance | ImageApproved |
 
-Every other request gets a problem report. The presentation also holds the role credential of the issuer of each
-credential it discloses. The controller signs the presentation with the project agent's DID and the verifier's
-challenge.
+A verifier has a role only if it holds both role credentials. Every other request gets a problem report. When the
+request has a `roles` descriptor, the presentation also holds the repository agent's own Release Custodian credential
+and both role credentials of the issuer of each credential it discloses, so the verifier can check the Chain of
+Authority itself. The controller signs the presentation with the repository agent's DID and the verifier's challenge.
 
 The controller keeps no state of its own. Every pass reads the wallet and the exchange records, so a restart or a
 missed webhook loses nothing. Passes run one at a time, on each webhook and every `PASS_INTERVAL`.
@@ -93,12 +108,12 @@ A verifier sends a present-proof v2 DIF request with these input descriptors:
 }
 ```
 
-The `provenance` descriptor names the expected type and the run. The deploy gate names `ProvenanceCredential` as the
+The `provenance` descriptor names the expected type and the run. The Deploy stage names `ProvenanceCredential` as the
 type. The `roles` descriptor is optional.
 
 Every descriptor needs `constraints.fields`. ACA-Py 1.6.2 fails with a 500 when it answers a descriptor without them,
 so the controller refuses such a request with a problem report. For the same reason, the controller's own role request
-names the organization in a `$.issuer` field.
+names the issuer of each credential in a `$.issuer` field.
 
 ## Configuration
 
@@ -106,7 +121,7 @@ The controller reads these environment variables:
 
 | Variable | Meaning |
 |---|---|
-| `ACAPY_ADMIN_URL` | The project agent's admin API. Defaults to `http://127.0.0.1:80`. |
+| `ACAPY_ADMIN_URL` | The repository agent's admin API. Defaults to `http://127.0.0.1:80`. |
 | `ACAPY_ADMIN_API_KEY` | The admin API key |
 | `WEBHOOK_API_KEY` | The key ACA-Py sends with each webhook, which is the part after `#` in `ACAPY_WEBHOOK_URL` |
 | `LISTEN_ADDRESS` | The address that receives webhooks. Defaults to `127.0.0.1:8080`. |
@@ -116,8 +131,8 @@ The controller reads these environment variables:
 
 The agent runs with `ACAPY_WEBHOOK_URL=http://127.0.0.1:8080#<WEBHOOK_API_KEY>`. It also runs with
 `ACAPY_AUTO_RESPOND_CREDENTIAL_OFFER`, `ACAPY_AUTO_STORE_CREDENTIAL` and `ACAPY_AUTO_RESPOND_PRESENTATION_REQUEST` set
-to `false`. The controller decides nothing until the project agent holds its own Release Custodian role credential from
-`ORGANIZATION_DID`. The controller never logs the keys.
+to `false`. The controller decides nothing until the repository agent holds its own Release Custodian role credential
+from `ORGANIZATION_DID`, with a `scope`. The controller never logs the keys.
 
 ## Build, test and release
 

@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "ImagePublishedCredential"
   ],
-  "issuer": "did:sov:3pH8iriDney9f4b2WBAFY9",
+  "issuer": "did:sov:V5DGpzpvif9S9ur4R5HtD6",
   "issuanceDate": "2026-11-19T09:28:19Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -20,12 +20,12 @@
     "type": "DeployableImage",
     "name": "ghcr.io/chain-of-trust-lab/rest-api:0.0.1-32f62178379e",
     "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
-    "step": "deliver-image",
+    "step": "publish-image",
     "location": "ghcr.io/chain-of-trust-lab/rest-api@sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
     "registry": "https://ghcr.io",
     "previousCredential": {
       "id": "urn:uuid:ff3d49df-2c55-5aac-8fea-d84a0f1cfa69",
-      "credentialDigest": "sha256:36f710c2befa92ac1ed2b189ac66580c48a581edf90fbe1f97a7bc293d0dfd78"
+      "credentialDigest": "sha256:a51e9bb740e453b0ea783f4070afd4aa1a6c48e944740974d5289cd5c74416f6"
     },
     "pipelineRun": {
       "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
@@ -38,9 +38,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:3pH8iriDney9f4b2WBAFY9#key-1",
+    "verificationMethod": "did:sov:V5DGpzpvif9S9ur4R5HtD6#key-1",
     "created": "2026-11-19T09:28:19+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..rFF3iz_afI9L53I78eAilc5NEAY6f5Ot-wB3eBXzRslRL4ETpFlUadiTr6C9wYAL0QoSLxyx98yDei9r6ZIJBQ"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..syeJoEWgDGUH1BhSPUYbf5qxrvTSMeUElJVrGJm9URLSKScRUogdYcbP88X1g0WiI1IQ9AX86WH2L4JMldIlAA"
   }
 }

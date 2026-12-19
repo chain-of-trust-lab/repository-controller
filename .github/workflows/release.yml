@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.ref_name }}
-      BINARY: project-controller-linux-amd64
+      BINARY: repository-controller-linux-amd64
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7

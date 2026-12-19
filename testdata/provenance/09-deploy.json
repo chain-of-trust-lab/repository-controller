@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "ImageDeployedCredential"
   ],
-  "issuer": "did:sov:G2rS1cQPkeVHFcYh4x9APD",
+  "issuer": "did:sov:YW76vkeopyzaoAC5wbXT8n",
   "issuanceDate": "2026-11-19T10:05:10Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -24,7 +24,7 @@
     "environment": "Production",
     "previousCredential": {
       "id": "urn:uuid:1e814b14-079b-5065-a215-4413eef30242",
-      "credentialDigest": "sha256:1b91b4b1f8d47bad7f1c782ccfa61c9751b6ccd3e3a379b0cef7c01f9774b66e"
+      "credentialDigest": "sha256:53a9563727c2f1f12280d25aa1f8f5e9db36cb25a969532e6b0bddc825101cf7"
     },
     "pipelineRun": {
       "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
@@ -37,9 +37,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:G2rS1cQPkeVHFcYh4x9APD#key-1",
+    "verificationMethod": "did:sov:YW76vkeopyzaoAC5wbXT8n#key-1",
     "created": "2026-11-19T10:05:10+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..8Bys8RHw-rzCAvJZnUZsN71Um_UAbAVKf_t23Y-qaSJ86-Wn78pZTND1Sc_l8HfAC6Vm0Z7tO4Uh9Cpfol_nAw"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0.._VYjUYKZW3EidNvczsUxbAZlXWAk6_5kjuAmqY1uEwvlVUrUnJsQX5hqtbqz_XkNpQ86Xu7Z4OpDbOUibOV8Dg"
   }
 }

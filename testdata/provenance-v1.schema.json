@@ -55,10 +55,10 @@
             "commit",
             "build-package",
             "test-package",
-            "deliver-package",
+            "publish-package",
             "build-image",
             "test-image",
-            "deliver-image",
+            "publish-image",
             "approve",
             "deploy"
           ]
@@ -162,7 +162,7 @@
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "deliver-package" }, "type": { "const": "Package" } },
+            "properties": { "step": { "const": "publish-package" }, "type": { "const": "Package" } },
             "required": ["previousCredential", "location", "registry"],
             "not": { "anyOf": [
               { "required": ["inputs"] }, { "required": ["sbomDigest"] }, { "required": ["result"] },
@@ -212,7 +212,7 @@
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "deliver-image" }, "type": { "const": "DeployableImage" } },
+            "properties": { "step": { "const": "publish-image" }, "type": { "const": "DeployableImage" } },
             "required": ["previousCredential", "location", "registry"],
             "not": { "anyOf": [
               { "required": ["inputs"] }, { "required": ["sbomDigest"] }, { "required": ["result"] },

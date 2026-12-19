@@ -7,23 +7,23 @@
     "VerifiableCredential",
     "RoleCredential"
   ],
-  "issuer": "did:sov:SeQNS5zqxdhL6hHDCeA3ge",
-  "issuanceDate": "2026-11-18T10:24:11Z",
+  "issuer": "did:sov:Y1FG4WVVc4hSXfqyTD51a6",
+  "issuanceDate": "2026-11-18T10:34:00Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/role/v1.schema.json",
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "did:sov:BCtYL1m4BLVLmdMRUnuJyK",
+    "id": "did:sov:17e4bMeXk2F4gSBzds73gp",
     "type": "Service",
-    "role": "ReleaseCustodian",
+    "role": "Tester",
     "scope": "https://github.com/chain-of-trust-lab/rest-api"
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:SeQNS5zqxdhL6hHDCeA3ge#key-1",
-    "created": "2026-11-18T10:24:11+00:00",
+    "verificationMethod": "did:sov:Y1FG4WVVc4hSXfqyTD51a6#key-1",
+    "created": "2026-11-18T10:34:00+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..jVRbt0hzsxk12uUgiPPfBEV2s5UNo5pdyDLwI7uPwnRzpV_Jv6eNEqPFEsFH4JrL6vRNbm3_Ap6mbY5iC6giAw"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..cMe8pgoXUQEXrjfKvTHVxOs5i8yUJRpFRCEaew0NG_AC0AY4VcTwHFdvdmW69Ym5QDM72M-EvYYqEgDUcGdkBQ"
   }
 }

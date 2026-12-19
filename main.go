@@ -1,6 +1,6 @@
 // Configuration, from the environment:
 //
-//	ACAPY_ADMIN_URL        the project agent's admin API (default http://127.0.0.1:80)
+//	ACAPY_ADMIN_URL        the repository agent's admin API (default http://127.0.0.1:80)
 //	ACAPY_ADMIN_API_KEY    its admin API key
 //	WEBHOOK_API_KEY        the key ACA-Py sends with each webhook (the part after # in ACAPY_WEBHOOK_URL)
 //	LISTEN_ADDRESS         where webhooks arrive (default 127.0.0.1:8080)

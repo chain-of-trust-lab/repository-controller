@@ -11,7 +11,10 @@ import (
 	"testing"
 )
 
-const organization = "did:sov:SeQNS5zqxdhL6hHDCeA3ge"
+const (
+	organization = "did:sov:Q9xmwH7kxuXko5rHnNXA3T"
+	repository   = "did:sov:Y1FG4WVVc4hSXfqyTD51a6"
+)
 
 func load(t *testing.T, pattern string) []*credential {
 	t.Helper()
@@ -35,23 +38,38 @@ func load(t *testing.T, pattern string) []*credential {
 	return credentials
 }
 
+// exampleRoles are the role credentials of the end-to-end example, from the organization and from the repository
 func exampleRoles(t *testing.T) []role {
 	var roles []role
-	for _, vc := range load(t, "testdata/role/*.json") {
-		roles = append(roles, role{holder: vc.Subject.ID, role: vc.Subject.Role, scope: vc.Subject.Scope, credential: vc})
+	for _, vc := range load(t, "testdata/role/*/*.json") {
+		roles = append(roles, roleOf(vc))
 	}
 	return roles
 }
 
-func roleCredential(t *testing.T, name string) *credential {
+func exampleWallet(t *testing.T, provenance ...*credential) *wallet {
+	return &wallet{organization: organization, self: repository, roles: exampleRoles(t), provenance: provenance}
+}
+
+func roleCredential(t *testing.T, issuer, name string) *credential {
 	t.Helper()
 	for _, r := range exampleRoles(t) {
-		if r.role == name {
+		if r.issuer == issuer && r.role == name {
 			return r.credential
 		}
 	}
-	t.Fatalf("no example role credential for %s", name)
+	t.Fatalf("no example role credential from %s for %s", issuer, name)
 	return nil
+}
+
+func withoutRole(roles []role, drop func(role) bool) []role {
+	var kept []role
+	for _, r := range roles {
+		if !drop(r) {
+			kept = append(kept, r)
+		}
+	}
+	return kept
 }
 
 func testController(t *testing.T) *controller {
@@ -63,7 +81,7 @@ func testController(t *testing.T) *controller {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &controller{schema: schema, trustAnchor: organization, log: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	return &controller{schema: schema, trustAnchor: organization, self: repository, log: slog.New(slog.NewTextHandler(io.Discard, nil))}
 }
 
 func offer(t *testing.T, vc *credential, change func(document map[string]any)) *credential {
@@ -121,7 +139,7 @@ func TestCanonicalJSON(t *testing.T) {
 func TestTheExampleRunIsAccepted(t *testing.T) {
 	c := testController(t)
 	chain := load(t, "testdata/provenance/*.json")
-	w := &wallet{roles: exampleRoles(t)}
+	w := exampleWallet(t)
 	for _, vc := range chain {
 		if err := c.checkOffer(w, offer(t, vc, nil), vc.Issuer); err != nil {
 			t.Fatalf("%s rejected: %v", vc.stepType(), err)
@@ -133,7 +151,6 @@ func TestTheExampleRunIsAccepted(t *testing.T) {
 func TestOffersThatAreRejected(t *testing.T) {
 	c := testController(t)
 	chain := load(t, "testdata/provenance/*.json")
-	roles := exampleRoles(t)
 	build, tester := chain[1].Issuer, chain[2].Issuer
 	cases := []struct {
 		name         string
@@ -166,10 +183,31 @@ func TestOffersThatAreRejected(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			w := &wallet{roles: roles, provenance: chain[:tc.storedCount]}
+			w := exampleWallet(t, chain[:tc.storedCount]...)
 			err := c.checkOffer(w, offer(t, chain[tc.offeredIndex], tc.change), tc.sender)
 			if err == nil || !strings.Contains(err.Error(), tc.reason) {
 				t.Fatalf("got %v, want an error with %q", err, tc.reason)
+			}
+		})
+	}
+}
+
+func TestAnOfferNeedsTheWholeChainOfAuthority(t *testing.T) {
+	c := testController(t)
+	chain := load(t, "testdata/provenance/*.json")
+	build := chain[1].Issuer
+	cases := map[string]func(role) bool{
+		"builder without the repository's role credential":   func(r role) bool { return r.holder == build && r.issuer == repository },
+		"builder without the organization's role credential": func(r role) bool { return r.holder == build && r.issuer == organization },
+		"repository without its own role credential":         func(r role) bool { return r.holder == repository },
+	}
+	for name, drop := range cases {
+		t.Run(name, func(t *testing.T) {
+			w := exampleWallet(t, chain[0])
+			w.roles = withoutRole(w.roles, drop)
+			err := c.checkOffer(w, offer(t, chain[1], nil), build)
+			if err == nil || !strings.Contains(err.Error(), "no registered Builder role") {
+				t.Fatalf("got %v, want an error about the Builder role", err)
 			}
 		})
 	}
@@ -200,12 +238,12 @@ func TestDisclose(t *testing.T) {
 		{"tester gets the package build", 2, "PackageBuiltCredential", []string{"Tester"}, false, 1},
 		{"builder gets the commit", 1, "SourceCommittedCredential", []string{"Builder"}, false, 1},
 		{"builder gets the published package", 4, "PackagePublishedCredential", []string{"Builder"}, false, 1},
-		{"approver gets the published image", 7, "ImagePublishedCredential", []string{"ReleaseApprover"}, false, 1},
-		{"gate gets the approved chain", 8, provenanceType, []string{"DeployGate"}, false, 8},
+		{"gatekeeper gets the published image", 7, "ImagePublishedCredential", []string{"Gatekeeper"}, false, 1},
+		{"deployer gets the approved chain", 8, provenanceType, []string{"Deployer"}, false, 8},
 		{"tester may not read the commit", 1, "SourceCommittedCredential", []string{"Tester"}, true, 0},
 		{"publisher may not read the package build", 2, "PackageBuiltCredential", []string{"Publisher"}, true, 0},
 		{"a stage may not read the whole chain", 8, provenanceType, []string{"Builder"}, true, 0},
-		{"gate before approval", 7, provenanceType, []string{"DeployGate"}, true, 0},
+		{"deployer before approval", 7, provenanceType, []string{"Deployer"}, true, 0},
 		{"no role", 2, "PackageBuiltCredential", nil, true, 0},
 		{"predecessor no longer last", 3, "PackageBuiltCredential", []string{"Tester"}, true, 0},
 	}

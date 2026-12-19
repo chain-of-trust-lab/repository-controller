@@ -6,13 +6,13 @@ import (
 )
 
 var disclosableTo = map[string][]string{
-	"Builder":         {"SourceCommittedCredential", "PackagePublishedCredential"},
-	"Tester":          {"PackageBuiltCredential", "ImageBuiltCredential"},
-	"Publisher":       {"PackageTestedCredential", "ImageTestedCredential"},
-	"ReleaseApprover": {"ImagePublishedCredential"},
+	"Builder":    {"SourceCommittedCredential", "PackagePublishedCredential"},
+	"Tester":     {"PackageBuiltCredential", "ImageBuiltCredential"},
+	"Publisher":  {"PackageTestedCredential", "ImageTestedCredential"},
+	"Gatekeeper": {"ImagePublishedCredential"},
 }
 
-const deployGate = "DeployGate"
+const deployer = "Deployer"
 
 func disclose(chain []*credential, requested string, verifierRoles []string) ([]*credential, error) {
 	if len(chain) == 0 {
@@ -20,8 +20,8 @@ func disclose(chain []*credential, requested string, verifierRoles []string) ([]
 	}
 	last := chain[len(chain)-1]
 	if requested == provenanceType {
-		if !slices.Contains(verifierRoles, deployGate) {
-			return nil, fmt.Errorf("only a %s may receive the whole chain", deployGate)
+		if !slices.Contains(verifierRoles, deployer) {
+			return nil, fmt.Errorf("only a %s may receive the whole Chain of Provenance", deployer)
 		}
 		if last.stepType() != "ImageApprovedCredential" {
 			return nil, fmt.Errorf("the run is at %s, not approved yet", last.stepType())

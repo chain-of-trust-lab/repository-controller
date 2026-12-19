@@ -27,5 +27,5 @@ out/
 .DS_Store
 
 ### Go ###
-/project-controller
-/project-controller-*
+/repository-controller
+/repository-controller-*

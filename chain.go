@@ -28,8 +28,8 @@ var steps = map[string]step{
 	"ImageBuiltCredential":       {role: "Builder", follows: "PackagePublishedCredential", artifact: "DeployableImage", namesInput: true},
 	"ImageTestedCredential":      {role: "Tester", follows: "ImageBuiltCredential", artifact: "DeployableImage"},
 	"ImagePublishedCredential":   {role: "Publisher", follows: "ImageTestedCredential", artifact: "DeployableImage"},
-	"ImageApprovedCredential":    {role: "ReleaseApprover", follows: "ImagePublishedCredential", artifact: "DeployableImage"},
-	"ImageDeployedCredential":    {role: "DeployGate", follows: "ImageApprovedCredential", artifact: "DeployableImage"},
+	"ImageApprovedCredential":    {role: "Gatekeeper", follows: "ImagePublishedCredential", artifact: "DeployableImage"},
+	"ImageDeployedCredential":    {role: "Deployer", follows: "ImageApprovedCredential", artifact: "DeployableImage"},
 }
 
 type artifact struct {
@@ -255,17 +255,13 @@ func checkNext(chain []*credential, offered *credential) error {
 }
 
 type role struct {
+	issuer     string
 	holder     string
 	role       string
 	scope      string
 	credential *credential
 }
 
-func findRole(roles []role, holder, name, repository string) (role, bool) {
-	for _, r := range roles {
-		if r.holder == holder && r.role == name && r.scope == repository {
-			return r, true
-		}
-	}
-	return role{}, false
+func roleOf(vc *credential) role {
+	return role{issuer: vc.Issuer, holder: vc.Subject.ID, role: vc.Subject.Role, scope: vc.Subject.Scope, credential: vc}
 }

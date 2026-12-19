@@ -18,7 +18,10 @@ const (
 	roleURI          = contextBase + "/role/v1#" + roleType
 	runPath          = "$.credentialSubject.pipelineRun.id"
 	custodianRole    = "ReleaseCustodian"
-	roleProofType    = "Ed25519Signature2018"
+	// the input descriptors of the role request, one per issuer of an actor's two role credentials
+	organizationDescriptor = "organization"
+	repositoryDescriptor   = "repository"
+	roleProofType          = "Ed25519Signature2018"
 )
 
 var errChanged = errors.New("the wallet changed")
@@ -32,9 +35,11 @@ type controller struct {
 }
 
 type wallet struct {
-	roles      []role
-	provenance []*credential
-	recordIDs  map[*credential]string
+	organization string
+	self         string
+	roles        []role
+	provenance   []*credential
+	recordIDs    map[*credential]string
 }
 
 func (c *controller) readWallet(ctx context.Context) (*wallet, error) {
@@ -42,7 +47,7 @@ func (c *controller) readWallet(ctx context.Context) (*wallet, error) {
 	if err != nil {
 		return nil, err
 	}
-	w := &wallet{recordIDs: map[*credential]string{}}
+	w := &wallet{organization: c.trustAnchor, self: c.self, recordIDs: map[*credential]string{}}
 	for _, s := range stored {
 		vc, err := parseCredential(s.Value)
 		if err != nil {
@@ -51,8 +56,8 @@ func (c *controller) readWallet(ctx context.Context) (*wallet, error) {
 		}
 		w.recordIDs[vc] = s.RecordID
 		switch {
-		case vc.is(roleType) && vc.Issuer == c.trustAnchor:
-			w.roles = append(w.roles, role{holder: vc.Subject.ID, role: vc.Subject.Role, scope: vc.Subject.Scope, credential: vc})
+		case vc.is(roleType) && (vc.Issuer == c.trustAnchor || vc.Issuer == c.self):
+			w.roles = append(w.roles, roleOf(vc))
 		case vc.is(provenanceType):
 			w.provenance = append(w.provenance, vc)
 		}
@@ -70,14 +75,57 @@ func (w *wallet) run(id string) []*credential {
 	return run
 }
 
+// custodian is the repository's own role credential from the organization. Its scope is the repository this agent
+// acts for.
+func (w *wallet) custodian() (role, bool) {
+	for _, r := range w.roles {
+		if r.issuer == w.organization && r.holder == w.self && r.role == custodianRole && r.scope != "" {
+			return r, true
+		}
+	}
+	return role{}, false
+}
+
+// authority is an actor's part of the Chain of Authority for one repository: the organization's role credential, which
+// names no repository, and the repository's, whose scope is that repository.
+type authority struct {
+	organization role
+	repository   role
+}
+
+func (w *wallet) authority(holder, name, repository string) (authority, bool) {
+	if custodian, ok := w.custodian(); !ok || custodian.scope != repository {
+		return authority{}, false
+	}
+	var a authority
+	var fromOrganization, fromRepository bool
+	for _, r := range w.roles {
+		if r.holder != holder || r.role != name {
+			continue
+		}
+		switch {
+		case r.issuer == w.organization && r.scope == "":
+			a.organization, fromOrganization = r, true
+		case r.issuer == w.self && r.scope == repository:
+			a.repository, fromRepository = r, true
+		}
+	}
+	return a, fromOrganization && fromRepository
+}
+
 func (w *wallet) rolesOf(holder, repository string) []string {
 	var names []string
 	for _, r := range w.roles {
-		if r.holder == holder && r.scope == repository {
+		if _, ok := w.authority(holder, r.role, repository); ok && r.holder == holder && !slices.Contains(names, r.role) {
 			names = append(names, r.role)
 		}
 	}
 	return names
+}
+
+func (w *wallet) registered(holder string) bool {
+	custodian, ok := w.custodian()
+	return ok && len(w.rolesOf(holder, custodian.scope)) > 0
 }
 
 func (c *controller) pass(ctx context.Context) error {
@@ -101,12 +149,12 @@ func (c *controller) pass(ctx context.Context) error {
 		senders[conn.ID] = conn.sender()
 	}
 
+	if _, ok := w.custodian(); !ok {
+		c.log.Info("waiting for the repository's own role credential from the organization", "organization", c.trustAnchor)
+		return nil
+	}
 	if err := c.registerRoles(ctx, w, connections); err != nil {
 		return wrap("role registration", err)
-	}
-	if !w.holdsCustodianRole(c.self) {
-		c.log.Info("waiting for the project's own role credential from the organization", "organization", c.trustAnchor)
-		return nil
 	}
 	if err := c.decideOffers(ctx, w, senders); err != nil {
 		return wrap("credential offers", err)
@@ -115,10 +163,6 @@ func (c *controller) pass(ctx context.Context) error {
 		return wrap("presentation requests", err)
 	}
 	return nil
-}
-
-func (w *wallet) holdsCustodianRole(holder string) bool {
-	return slices.ContainsFunc(w.roles, func(r role) bool { return r.holder == holder && r.role == custodianRole })
 }
 
 func wrap(what string, err error) error {
@@ -138,7 +182,7 @@ func (c *controller) registerRoles(ctx context.Context, w *wallet, connections [
 		if err != nil {
 			return err
 		}
-		if err := c.registerRole(ctx, exchange, conn.sender()); err != nil {
+		if err := c.registerRole(ctx, w, exchange, conn.sender()); err != nil {
 			c.log.Warn("role not registered", "agent", conn.sender(), "reason", err)
 			_ = c.agent.presentationAction(ctx, exchange.ID, "problem-report", map[string]string{"description": err.Error()}, nil)
 			continue
@@ -159,7 +203,7 @@ func (c *controller) registerRoles(ctx context.Context, w *wallet, connections [
 		if !conn.active() || sender == "" || sender == c.trustAnchor || sender == c.self || pending[conn.ID] {
 			continue
 		}
-		if slices.ContainsFunc(w.roles, func(r role) bool { return r.holder == sender }) {
+		if w.registered(sender) {
 			continue
 		}
 		if err := c.agent.requestPresentation(ctx, conn.ID, c.roleRequest()); err != nil {
@@ -170,24 +214,31 @@ func (c *controller) registerRoles(ctx context.Context, w *wallet, connections [
 	return nil
 }
 
-// ACA-Py 1.6.2 fails with a 500 on an input descriptor without constraints.fields, so the issuer field is also what
-// makes the request answerable.
+// The request asks for both role credentials of the actor: the organization's and this repository's. ACA-Py 1.6.2
+// fails with a 500 on an input descriptor without constraints.fields, so the issuer field is also what makes the
+// request answerable.
 func (c *controller) roleRequest() map[string]any {
+	descriptor := func(id, issuer string) map[string]any {
+		return map[string]any{
+			"id":     id,
+			"schema": []any{map[string]any{"uri": roleURI}},
+			"constraints": map[string]any{
+				"fields": []any{map[string]any{
+					"path":   []any{"$.issuer"},
+					"filter": map[string]any{"type": "string", "const": issuer},
+				}},
+			},
+		}
+	}
 	return map[string]any{
-		"options": map[string]any{"challenge": newID(), "domain": "project-controller"},
+		"options": map[string]any{"challenge": newID(), "domain": "repository-controller"},
 		"presentation_definition": map[string]any{
 			"id":     newID(),
 			"format": map[string]any{"ldp_vp": map[string]any{"proof_type": []any{roleProofType}}},
-			"input_descriptors": []any{map[string]any{
-				"id":     "role",
-				"schema": []any{map[string]any{"uri": roleURI}},
-				"constraints": map[string]any{
-					"fields": []any{map[string]any{
-						"path":   []any{"$.issuer"},
-						"filter": map[string]any{"type": "string", "const": c.trustAnchor},
-					}},
-				},
-			}},
+			"input_descriptors": []any{
+				descriptor(organizationDescriptor, c.trustAnchor),
+				descriptor(repositoryDescriptor, c.self),
+			},
 		},
 	}
 }
@@ -203,7 +254,7 @@ func (p signedPresentation) signedBy(did string) bool {
 	return strings.HasPrefix(p.Proof.VerificationMethod, did+"#")
 }
 
-func (c *controller) registerRole(ctx context.Context, exchange presentationExchange, sender string) error {
+func (c *controller) registerRole(ctx context.Context, w *wallet, exchange presentationExchange, sender string) error {
 	if sender == "" {
 		return errors.New("the agent did not connect with a public DID")
 	}
@@ -221,22 +272,46 @@ func (c *controller) registerRole(ctx context.Context, exchange presentationExch
 	if !presentation.signedBy(sender) {
 		return fmt.Errorf("the presentation is not signed by %s", sender)
 	}
-	if len(presentation.Credentials) == 0 {
-		return errors.New("the presentation holds no credential")
-	}
+	custodian, _ := w.custodian()
+	pair := map[string]*credential{}
 	for _, raw := range presentation.Credentials {
 		vc, err := parseCredential(raw)
 		if err != nil {
 			return err
 		}
-		if !vc.is(roleType) || vc.Issuer != c.trustAnchor || vc.Subject.ID != sender || vc.Subject.Role == "" || vc.Subject.Scope == "" {
-			return fmt.Errorf("not a role credential from %s for %s", c.trustAnchor, sender)
+		if !vc.is(roleType) || vc.Subject.ID != sender || vc.Subject.Role == "" {
+			return fmt.Errorf("not a role credential for %s", sender)
 		}
-		if err := c.agent.storeCredential(ctx, raw); err != nil {
+		switch vc.Issuer {
+		case c.trustAnchor:
+			if vc.Subject.Scope != "" {
+				return fmt.Errorf("the organization's role credential names the repository %s, but it must name none", vc.Subject.Scope)
+			}
+		case c.self:
+			if vc.Subject.Scope != custodian.scope {
+				return fmt.Errorf("the repository's role credential has the scope %q, not %s", vc.Subject.Scope, custodian.scope)
+			}
+		default:
+			return fmt.Errorf("not a role credential from the organization %s or this repository %s for %s", c.trustAnchor, c.self, sender)
+		}
+		if pair[vc.Issuer] != nil {
+			return fmt.Errorf("two role credentials from %s", vc.Issuer)
+		}
+		pair[vc.Issuer] = vc
+	}
+	organization, repository := pair[c.trustAnchor], pair[c.self]
+	if organization == nil || repository == nil {
+		return fmt.Errorf("the presentation must hold one role credential from %s and one from %s", c.trustAnchor, c.self)
+	}
+	if organization.Subject.Role != repository.Subject.Role {
+		return fmt.Errorf("the organization grants %s, but the repository grants %s", organization.Subject.Role, repository.Subject.Role)
+	}
+	for _, vc := range []*credential{organization, repository} {
+		if err := c.agent.storeCredential(ctx, vc.raw); err != nil {
 			return err
 		}
-		c.log.Info("role registered", "agent", sender, "role", vc.Subject.Role, "scope", vc.Subject.Scope)
 	}
+	c.log.Info("role registered", "agent", sender, "role", repository.Subject.Role, "scope", repository.Subject.Scope)
 	return nil
 }
 
@@ -339,8 +414,8 @@ func (c *controller) checkOffer(w *wallet, offered *credential, sender string) e
 	}
 	rule := steps[offered.stepType()]
 	repository := offered.Subject.PipelineRun.Repository
-	if _, ok := findRole(w.roles, offered.Issuer, rule.role, repository); !ok {
-		return fmt.Errorf("%s holds no registered %s role for %s", offered.Issuer, rule.role, repository)
+	if _, ok := w.authority(offered.Issuer, rule.role, repository); !ok {
+		return fmt.Errorf("%s holds no registered %s role for %s from both the organization and the repository", offered.Issuer, rule.role, repository)
 	}
 	chain, err := orderChain(w.run(offered.run()))
 	if err != nil {
@@ -396,25 +471,33 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 		return nil, err
 	}
 	recordIDs := map[string][]string{}
+	addRole := func(r role) {
+		if id := w.recordIDs[r.credential]; !slices.Contains(recordIDs["roles"], id) {
+			recordIDs["roles"] = append(recordIDs["roles"], id)
+		}
+	}
+	if wantsRoles {
+		custodian, _ := w.custodian()
+		addRole(custodian)
+	}
 	for _, vc := range disclosed {
 		recordIDs["provenance"] = append(recordIDs["provenance"], w.recordIDs[vc])
 		if !wantsRoles {
 			continue
 		}
-		issuerRole, ok := findRole(w.roles, vc.Issuer, steps[vc.stepType()].role, vc.Subject.PipelineRun.Repository)
+		issuer, ok := w.authority(vc.Issuer, steps[vc.stepType()].role, vc.Subject.PipelineRun.Repository)
 		if !ok {
-			return nil, fmt.Errorf("the role credential of %s is missing", vc.Issuer)
+			return nil, fmt.Errorf("the role credentials of %s are missing", vc.Issuer)
 		}
-		if id := w.recordIDs[issuerRole.credential]; !slices.Contains(recordIDs["roles"], id) {
-			recordIDs["roles"] = append(recordIDs["roles"], id)
-		}
+		addRole(issuer.organization)
+		addRole(issuer.repository)
 	}
 	return map[string]any{"dif": map[string]any{"issuer_id": c.self, "record_ids": recordIDs}}, nil
 }
 
 func parseRequest(definition presentationDefinition) (requested, run string, wantsRoles bool, err error) {
 	for _, descriptor := range definition.Descriptors {
-		// the project's ACA-Py 1.6.2 fails with a 500 answering such a descriptor, so it is refused here instead
+		// the repository agent's ACA-Py 1.6.2 fails with a 500 answering such a descriptor, so it is refused here instead
 		if len(descriptor.Constraints.Fields) == 0 {
 			return "", "", false, fmt.Errorf("the input descriptor %q has no constraints.fields", descriptor.ID)
 		}

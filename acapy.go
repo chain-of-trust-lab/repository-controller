@@ -94,7 +94,7 @@ type connection struct {
 func (c connection) active() bool { return c.State == "active" || c.State == "completed" }
 
 // ACA-Py sets their_public_did only on the side that requested the connection. When an agent connects to the
-// project's public DID with its own public DID, the project's record holds that DID in their_did instead.
+// repository's public DID with its own public DID, the repository's record holds that DID in their_did instead.
 func (c connection) sender() string {
 	did := c.TheirPublicDID
 	if did == "" {

@@ -14,11 +14,10 @@ import (
 )
 
 const (
-	provenancePrefix = contextBase + "/provenance/v1#"
-	roleURI          = contextBase + "/role/v1#" + roleType
-	runPath          = "$.credentialSubject.pipelineRun.id"
-	custodianRole    = "ReleaseCustodian"
-	// the input descriptors of the role request, one per issuer of an actor's two role credentials
+	provenancePrefix       = contextBase + "/provenance/v1#"
+	roleURI                = contextBase + "/role/v1#" + roleType
+	runPath                = "$.credentialSubject.pipelineRun.id"
+	custodianRole          = "ReleaseCustodian"
 	organizationDescriptor = "organization"
 	repositoryDescriptor   = "repository"
 	roleProofType          = "Ed25519Signature2018"
@@ -75,8 +74,6 @@ func (w *wallet) run(id string) []*credential {
 	return run
 }
 
-// custodian is the repository's own role credential from the organization. Its scope is the repository this agent
-// acts for.
 func (w *wallet) custodian() (role, bool) {
 	for _, r := range w.roles {
 		if r.issuer == w.organization && r.holder == w.self && r.role == custodianRole && r.scope != "" {
@@ -86,8 +83,6 @@ func (w *wallet) custodian() (role, bool) {
 	return role{}, false
 }
 
-// authority is an actor's part of the Chain of Authority for one repository: the organization's role credential, which
-// names no repository, and the repository's, whose scope is that repository.
 type authority struct {
 	organization role
 	repository   role
@@ -214,9 +209,8 @@ func (c *controller) registerRoles(ctx context.Context, w *wallet, connections [
 	return nil
 }
 
-// The request asks for both role credentials of the actor: the organization's and this repository's. ACA-Py 1.6.2
-// fails with a 500 on an input descriptor without constraints.fields, so the issuer field is also what makes the
-// request answerable.
+// ACA-Py 1.6.2 fails with a 500 on an input descriptor without constraints.fields, so the issuer field is also what
+// makes the request answerable.
 func (c *controller) roleRequest() map[string]any {
 	descriptor := func(id, issuer string) map[string]any {
 		return map[string]any{
@@ -497,7 +491,6 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 
 func parseRequest(definition presentationDefinition) (requested, run string, wantsRoles bool, err error) {
 	for _, descriptor := range definition.Descriptors {
-		// the repository agent's ACA-Py 1.6.2 fails with a 500 answering such a descriptor, so it is refused here instead
 		if len(descriptor.Constraints.Fields) == 0 {
 			return "", "", false, fmt.Errorf("the input descriptor %q has no constraints.fields", descriptor.ID)
 		}

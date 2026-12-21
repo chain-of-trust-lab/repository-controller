@@ -154,8 +154,6 @@ func TestTheControllerAgainstAFakeAgent(t *testing.T) {
 	agent := newFakeAgent(repository)
 	agent.wallet = []storedCredential{{RecordID: "record-repository-role", Value: custodian.raw}}
 	for name, did := range map[string]string{"organization": organization, "maintainer": maintainer, "build": build, "test": tester, "intruder": intruder} {
-		// as ACA-Py records a connection the other agent requested to the repository's public DID: their_public_did empty,
-		// their_did the bare ID of the other agent's public DID
 		agent.connections[name] = connection{ID: name, State: "active", TheirDID: strings.TrimPrefix(did, "did:sov:")}
 	}
 	server := httptest.NewServer(agent)
@@ -260,7 +258,6 @@ func TestTheControllerAgainstAFakeAgent(t *testing.T) {
 	}
 	dif := sent["dif"].(map[string]any)
 	records := dif["record_ids"].(map[string]any)
-	// the repository's own role credential and the builder's two
 	if dif["issuer_id"] != repository || len(records["provenance"].([]any)) != 1 || len(records["roles"].([]any)) != 3 {
 		t.Fatalf("unexpected presentation: %v", dif)
 	}
@@ -292,8 +289,6 @@ func TestSenderIsTheOtherAgentsDidSovDID(t *testing.T) {
 	}
 }
 
-// answerable fails a DIF request the other agent's ACA-Py 1.6.2 could not answer: it fails with a 500 when an input
-// descriptor has no constraints.fields
 func answerable(body map[string]any) error {
 	var request struct {
 		PresentationRequest struct {

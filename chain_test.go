@@ -38,7 +38,6 @@ func load(t *testing.T, pattern string) []*credential {
 	return credentials
 }
 
-// exampleRoles are the role credentials of the end-to-end example, from the organization and from the repository
 func exampleRoles(t *testing.T) []role {
 	var roles []role
 	for _, vc := range load(t, "testdata/role/*/*.json") {
@@ -148,7 +147,6 @@ func TestTheExampleRunIsAccepted(t *testing.T) {
 	}
 }
 
-// peerRepository is another target app's repository: its runs are not this repository agent's to record.
 const peerRepository = "https://github.com/chain-of-trust-lab/app-peer"
 
 func TestOffersThatAreRejected(t *testing.T) {

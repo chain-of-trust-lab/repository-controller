@@ -14,7 +14,10 @@ Related repositories:
   against, [provenance/v1](https://chain-of-trust-lab.github.io/contexts/provenance/v1) and
   [role/v1](https://chain-of-trust-lab.github.io/contexts/role/v1).
 - `network` is the private infrastructure repository. It installs a release of the controller.
-- `rest-api` is the private pipeline. Its stages talk to the controller.
+- [app-verified](https://github.com/chain-of-trust-lab/app-verified) and
+  [app-peer](https://github.com/chain-of-trust-lab/app-peer) are the target apps that run the Delivery Pipeline. Each
+  has its own repository agent and controller, and their stages talk to it. A controller takes the repository it acts
+  for from the `scope` of its agent's Release Custodian credential, so the same release serves every target app.
 
 ## What it does
 

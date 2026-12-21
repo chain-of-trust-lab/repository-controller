@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	organization = "did:sov:Q9xmwH7kxuXko5rHnNXA3T"
-	repository   = "did:sov:Y1FG4WVVc4hSXfqyTD51a6"
+	organization = "did:sov:BG9k9fegesHtGuGBr1v9mC"
+	repository   = "did:sov:Ez3SB3U112Dde6jx81MnsY"
 )
 
 func load(t *testing.T, pattern string) []*credential {
@@ -148,6 +148,9 @@ func TestTheExampleRunIsAccepted(t *testing.T) {
 	}
 }
 
+// peerRepository is another target app's repository: its runs are not this repository agent's to record.
+const peerRepository = "https://github.com/chain-of-trust-lab/app-peer"
+
 func TestOffersThatAreRejected(t *testing.T) {
 	c := testController(t)
 	chain := load(t, "testdata/provenance/*.json")
@@ -175,6 +178,9 @@ func TestOffersThatAreRejected(t *testing.T) {
 		{"built from another commit", 1, 1, build, func(d map[string]any) {
 			subject(d)["inputs"].([]any)[0].(map[string]any)["id"] = "urn:git:sha1:" + strings.Repeat("b", 40)
 		}, "inputs must be exactly"},
+		{"run of another target app", 0, 0, chain[0].Issuer, func(d map[string]any) {
+			subject(d)["pipelineRun"].(map[string]any)["repository"] = peerRepository
+		}, "role for " + peerRepository},
 		{"other run", 1, 1, build, func(d map[string]any) {
 			subject(d)["pipelineRun"].(map[string]any)["runAttempt"] = "2"
 		}, "pipelineRun differs"},

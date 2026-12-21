@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "PackageTestedCredential"
   ],
-  "issuer": "did:sov:17e4bMeXk2F4gSBzds73gp",
+  "issuer": "did:sov:VVbMKJiviz6xDx1Vhxen6J",
   "issuanceDate": "2026-11-19T09:20:05Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -18,18 +18,18 @@
   "credentialSubject": {
     "id": "urn:sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
     "type": "Package",
-    "name": "pkg:maven/com.github.chain-of-trust-lab/rest-api@0.0.1-32f62178379e",
+    "name": "pkg:maven/com.github.chain-of-trust-lab/app-verified@0.0.1-32f62178379e",
     "digest": "sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
     "step": "test-package",
     "result": "Passed",
     "reportDigest": "sha256:62d963b0cb030b6c2836dcb7257ae211232153d56a4524143b4ee6529ecc6ff1",
     "previousCredential": {
       "id": "urn:uuid:e7c4f4d3-79e0-58cf-920a-009cb9436424",
-      "credentialDigest": "sha256:5b7df094bdb1531f79eb9ef4ff40cf3f17820c50b10601de5552f191eccaa726"
+      "credentialDigest": "sha256:204c021ee4b83787403b1a68aa979190605b01d218f2e079f288cfe3770b1162"
     },
     "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/rest-api",
+      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
       "workflow": ".github/workflows/pipeline.yml",
       "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
       "runId": "19482736105",
@@ -38,9 +38,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:17e4bMeXk2F4gSBzds73gp#key-1",
+    "verificationMethod": "did:sov:VVbMKJiviz6xDx1Vhxen6J#key-1",
     "created": "2026-11-19T09:20:05+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..xVhrDzxkpShUay9B_EmQiQoMPXr4l2CVB5XQvOyjVRtIDnylNcaeNVGQzdz8-yqJQPGztcXnSza-e0TJTqmFBQ"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..5KJFVoCuJ-DY0HPQ22zi3nYVQqOLTfy493b3RvawOY2fE8uqdswvmh0kH6et1cweCZi8YgWMS5UIqrui6Na1DQ"
   }
 }

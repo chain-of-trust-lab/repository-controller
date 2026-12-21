@@ -365,8 +365,8 @@ func TestARolePairIsRegisteredOnlyIfItHolds(t *testing.T) {
 			changed(fromOrganization, func(s map[string]any) { s["scope"] = fromRepository.Subject.Scope }), fromRepository,
 		}, "must name none"},
 		{"the repository's names another repository", []*credential{
-			fromOrganization, changed(fromRepository, func(s map[string]any) { s["scope"] = "https://github.com/someone/else" }),
-		}, "not https://github.com/chain-of-trust-lab/rest-api"},
+			fromOrganization, changed(fromRepository, func(s map[string]any) { s["scope"] = peerRepository }),
+		}, "not https://github.com/chain-of-trust-lab/app-verified"},
 		{"the roles differ", []*credential{
 			fromOrganization, changed(fromRepository, func(s map[string]any) { s["role"] = "Deployer" }),
 		}, "but the repository grants Deployer"},

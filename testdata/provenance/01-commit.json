@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "SourceCommittedCredential"
   ],
-  "issuer": "did:sov:VYThQqghPQKZrDNCTw4oH6",
+  "issuer": "did:sov:2L1F5ASHrxZ3coGVaDPeh4",
   "issuanceDate": "2026-11-19T09:14:22Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -18,12 +18,12 @@
   "credentialSubject": {
     "id": "urn:git:sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
     "type": "SourceRevision",
-    "name": "https://github.com/chain-of-trust-lab/rest-api",
+    "name": "https://github.com/chain-of-trust-lab/app-verified",
     "digest": "sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
     "step": "commit",
     "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/rest-api",
+      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
       "workflow": ".github/workflows/pipeline.yml",
       "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
       "runId": "19482736105",
@@ -32,9 +32,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:VYThQqghPQKZrDNCTw4oH6#key-1",
+    "verificationMethod": "did:sov:2L1F5ASHrxZ3coGVaDPeh4#key-1",
     "created": "2026-11-19T09:14:22+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..1kJ78ykIzs0YP-ANFiLreTBo6xfkebslTGe5OiN9iGEpMAM-HmqkDD5b96a0ChQH0h_tiDGjbilWU9Ky6QB5AA"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..y_R9D15miUoGGJ0KWjyD69T3W1Uer-S3Ul9Mgu-4jxB7BHHLH7_y0CHB6_J1mwZAiTIFmJj0w3n0oTqxSVCkDw"
   }
 }

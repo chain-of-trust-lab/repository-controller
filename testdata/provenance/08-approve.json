@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "ImageApprovedCredential"
   ],
-  "issuer": "did:sov:15VKS38YWGtMq6dcKbUx5Q",
+  "issuer": "did:sov:StAkHWgEdkANmqfc5K1TeD",
   "issuanceDate": "2026-11-19T10:02:44Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -18,18 +18,18 @@
   "credentialSubject": {
     "id": "urn:sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
     "type": "DeployableImage",
-    "name": "ghcr.io/chain-of-trust-lab/rest-api:0.0.1-32f62178379e",
+    "name": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
     "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
     "step": "approve",
     "decision": "Approved",
     "environment": "Production",
     "previousCredential": {
       "id": "urn:uuid:014b942e-794b-5cb0-a146-e2acd219d176",
-      "credentialDigest": "sha256:2d1d9e8e1b766de563f924f436dd8bb426b94a3835d1b08025a89b68d5bcb3d2"
+      "credentialDigest": "sha256:b072be4e3ed0f46c9cbe7098b2b2fdd29fc672233f0f7936df1b48e22d175dfe"
     },
     "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/rest-api",
+      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
       "workflow": ".github/workflows/pipeline.yml",
       "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
       "runId": "19482736105",
@@ -38,9 +38,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:15VKS38YWGtMq6dcKbUx5Q#key-1",
+    "verificationMethod": "did:sov:StAkHWgEdkANmqfc5K1TeD#key-1",
     "created": "2026-11-19T10:02:44+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..s5C-NI2PJLK185RkHVO2kLdDmZVdglZnOM296U2xmJxLr2E4Ev-wiZh6Bd0CFut6Twq7FrcjTbr0CW1rG-6GAw"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..6EDrqjM4igG-sd424HqG87SyxxgkYPznwlsaOK5K0zhsHwoSOdn2rKTcjpPO2pVSyv7b2U6dlYXztUj3cFHmCQ"
   }
 }

@@ -7,22 +7,22 @@
     "VerifiableCredential",
     "RoleCredential"
   ],
-  "issuer": "did:sov:Q9xmwH7kxuXko5rHnNXA3T",
+  "issuer": "did:sov:BG9k9fegesHtGuGBr1v9mC",
   "issuanceDate": "2026-11-18T10:22:00Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/role/v1.schema.json",
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "did:sov:15VKS38YWGtMq6dcKbUx5Q",
+    "id": "did:sov:StAkHWgEdkANmqfc5K1TeD",
     "type": "Human",
     "role": "Gatekeeper"
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:Q9xmwH7kxuXko5rHnNXA3T#key-1",
+    "verificationMethod": "did:sov:BG9k9fegesHtGuGBr1v9mC#key-1",
     "created": "2026-11-18T10:22:00+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..3-i94c9nfQ7XxPHc73ZKbICFYBNwCwvd1NY-hwt74dqwzn0qKiZJlBKJTiI-jWMvEXoxtkZ0UXSJZzw9KuToDw"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..E0alCGU-gUvZIG6uK3SFZiKxiZR8AIGZGU6WMI_81VqsZm-H6JKLSyi-1xdpulq-FM7WrEq9NtRnNMNw5gECBQ"
   }
 }

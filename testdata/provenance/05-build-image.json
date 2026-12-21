@@ -9,7 +9,7 @@
     "ProvenanceCredential",
     "ImageBuiltCredential"
   ],
-  "issuer": "did:sov:PjbesHnmg797ocnTZTGwMw",
+  "issuer": "did:sov:C6CwjjRb6dPo5eA5NBKeTr",
   "issuanceDate": "2026-11-19T09:24:12Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
@@ -18,24 +18,24 @@
   "credentialSubject": {
     "id": "urn:sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
     "type": "DeployableImage",
-    "name": "ghcr.io/chain-of-trust-lab/rest-api:0.0.1-32f62178379e",
+    "name": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
     "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
     "step": "build-image",
     "inputs": [
       {
         "id": "urn:sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
         "type": "Package",
-        "name": "pkg:maven/com.github.chain-of-trust-lab/rest-api@0.0.1-32f62178379e",
+        "name": "pkg:maven/com.github.chain-of-trust-lab/app-verified@0.0.1-32f62178379e",
         "digest": "sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13"
       }
     ],
     "previousCredential": {
       "id": "urn:uuid:fcebbc12-34e1-55d7-8ab5-8c40c462ebcd",
-      "credentialDigest": "sha256:1fb274156e0aff846eb4322a4a00e6348019c06a75f475c72cb336a9c6a305f0"
+      "credentialDigest": "sha256:5aea4b1e4895a185ce838ef2d3fce577b72395fd219782cf859cd559e6be9be2"
     },
     "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/rest-api/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/rest-api",
+      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
       "workflow": ".github/workflows/pipeline.yml",
       "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
       "runId": "19482736105",
@@ -44,9 +44,9 @@
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:PjbesHnmg797ocnTZTGwMw#key-1",
+    "verificationMethod": "did:sov:C6CwjjRb6dPo5eA5NBKeTr#key-1",
     "created": "2026-11-19T09:24:12+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..x1rK6owDBAEEzrfKNyLbE3EHsw3pPrHurfXUIumafExU4ZbCT8esbjVRJtmD_yPxacAdTmLPzaRgguFg1W1FCA"
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..aVm2UfIJEx8gj6A0eQYdC1oBQZHuXhJhVPY_OD0lnfGQhpkLE1MOcAmj5ho8Re6va_BoZPVM6HZzl6t_oYTUDQ"
   }
 }

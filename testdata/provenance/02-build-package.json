@@ -3,14 +3,14 @@
     "https://www.w3.org/2018/credentials/v1",
     "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
   ],
-  "id": "urn:uuid:e7c4f4d3-79e0-58cf-920a-009cb9436424",
+  "id": "urn:uuid:4f0fb70f-bb40-4072-87a7-4837e9694715",
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
     "PackageBuilt"
   ],
-  "issuer": "did:sov:C6CwjjRb6dPo5eA5NBKeTr",
-  "issuanceDate": "2026-11-19T09:18:31Z",
+  "issuer": "did:sov:VYd5Nujdy5fsV7pXR8Xiht",
+  "issuanceDate": "2026-12-26T22:05:35Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
     "type": "JsonSchemaValidator2018"
@@ -23,43 +23,43 @@
     },
     "name": "Package built",
     "artifact": {
-      "id": "pkg:maven/com.github.chain-of-trust-lab/app-verified@0.0.1-32f62178379e",
+      "id": "pkg:maven/com.github.chain-of-trust-lab/app-verified@1.0.17",
       "type": "Package",
-      "digest": "sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13"
-    },
-    "pipeline": {
-      "id": "19482736105",
-      "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
-      "attempt": "1",
-      "job": {
-        "id": "build_package",
-        "name": "Build package"
-      },
-      "workflow": {
-        "filename": ".github/workflows/pipeline.yml",
-        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
-      }
+      "digest": "sha256:7a0d7f83204b32953d70d591dc5784fe4deef186ac5cc3861bbd896a0b6d6cde"
     },
     "inputs": [
       {
-        "id": "urn:git:sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+        "id": "urn:git:sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
         "type": "SourceRevision",
-        "digest": "sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+        "digest": "sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
         "registry": "https://github.com/chain-of-trust-lab/app-verified",
-        "location": "https://github.com/chain-of-trust-lab/app-verified/commit/32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91"
+        "location": "https://github.com/chain-of-trust-lab/app-verified/commit/b8035eb97d9c4abf8fa3550e562f7c32b536aeff"
       }
     ],
+    "pipeline": {
+      "id": "52015041293",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/52015041293/attempts/1",
+      "attempt": "1",
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:367baaf7ef6952c7d67a097caa5d29386493b2a8a4a3b6f28c092ff5796b6287"
+      },
+      "job": {
+        "id": "build_package",
+        "name": "Build package"
+      }
+    },
     "previousCredential": {
-      "id": "urn:uuid:ece6f7e2-4ed3-5a2b-b306-ceeb4d3b3b88",
-      "credentialDigest": "sha256:47064cc67de86b1beb5c8debcfc049647ff935e4015ef29f77481f2fa93c6ab8"
+      "id": "urn:uuid:4ca5887c-c79a-4b9f-b7a2-c45035376776",
+      "credentialDigest": "sha256:568153d9c38d5140b4a95386c88b875ff51807e5ce944ec81143e3e7e5a3f774"
     }
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:C6CwjjRb6dPo5eA5NBKeTr#key-1",
-    "created": "2026-11-19T09:18:31+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..SPFDtjnlR4G8dp9hF5mFneTKcOzKcBMB80ywnbZU8_q9_8jGe_IT8nvKLicjEMGqiL7gmOqvY5ObnHkVdcfqAQ"
+    "verificationMethod": "did:sov:VYd5Nujdy5fsV7pXR8Xiht#key-1",
+    "created": "2026-12-26T22:05:35+00:00",
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..wncn0iioCBzY-AHIA4rN-F0AR3sxJ7tT-fIQK7rISR97G5Bl7aX3Utg07Wkb9a5B4vNlw3RUbZJNqLvyyq6vAw"
   }
 }

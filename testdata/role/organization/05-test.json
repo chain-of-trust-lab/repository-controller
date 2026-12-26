@@ -7,22 +7,22 @@
     "VerifiableCredential",
     "RoleCredential"
   ],
-  "issuer": "did:sov:BG9k9fegesHtGuGBr1v9mC",
-  "issuanceDate": "2026-11-18T10:24:00Z",
+  "issuer": "did:sov:rZs7hCpxcm3x6hhwfJjLm",
+  "issuanceDate": "2026-12-26T21:47:52Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/role/v1.schema.json",
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "did:sov:VVbMKJiviz6xDx1Vhxen6J",
+    "id": "did:sov:PSKiXExnf95ofMeXJrLQek",
     "type": "Service",
     "role": "Tester"
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:BG9k9fegesHtGuGBr1v9mC#key-1",
-    "created": "2026-11-18T10:24:00+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..7-Se9Lj-T6g2RoAwfVp54MUae1-t_vaqTpVfPUn5OFci607V2cRkyNp7ZxOdY-COkoDjC6RMEYEQhbIAb1uMAQ"
+    "verificationMethod": "did:sov:rZs7hCpxcm3x6hhwfJjLm#key-1",
+    "created": "2026-12-26T21:47:52+00:00",
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..AL6NJn3i-Xe5fywyRuvVKg_IJfFWD2K9n37JKf729PJ-ql7JSYmQGdmyGqJdFQW7M_Sm8CYSXjhFZYrc0WJ8CQ"
   }
 }

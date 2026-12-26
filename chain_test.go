@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	organization = "did:sov:BG9k9fegesHtGuGBr1v9mC"
-	repository   = "did:sov:Ez3SB3U112Dde6jx81MnsY"
+	organization = "did:sov:rZs7hCpxcm3x6hhwfJjLm"
+	repository   = "did:sov:9PutPmCrHtdcqkmKTc5cWd"
 )
 
 func load(t *testing.T, pattern string) []*credential {

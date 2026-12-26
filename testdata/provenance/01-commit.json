@@ -3,14 +3,14 @@
     "https://www.w3.org/2018/credentials/v1",
     "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
   ],
-  "id": "urn:uuid:ece6f7e2-4ed3-5a2b-b306-ceeb4d3b3b88",
+  "id": "urn:uuid:4ca5887c-c79a-4b9f-b7a2-c45035376776",
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
     "SourceCommitted"
   ],
-  "issuer": "did:sov:2L1F5ASHrxZ3coGVaDPeh4",
-  "issuanceDate": "2026-11-19T09:14:22Z",
+  "issuer": "did:sov:WuAZncfGkWM1Qqy8XiGQtY",
+  "issuanceDate": "2026-12-26T22:03:49Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
     "type": "JsonSchemaValidator2018"
@@ -23,16 +23,16 @@
     },
     "name": "Source committed",
     "artifact": {
-      "id": "urn:git:sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+      "id": "urn:git:sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
       "type": "SourceRevision",
-      "digest": "sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+      "digest": "sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
       "registry": "https://github.com/chain-of-trust-lab/app-verified",
-      "location": "https://github.com/chain-of-trust-lab/app-verified/commit/32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91"
+      "location": "https://github.com/chain-of-trust-lab/app-verified/commit/b8035eb97d9c4abf8fa3550e562f7c32b536aeff"
     },
     "pipeline": {
-      "id": "19482736105",
+      "id": "52015041293",
       "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/52015041293/attempts/1",
       "attempt": "1",
       "job": {
         "id": "attest_commit_maintainer",
@@ -40,15 +40,15 @@
       },
       "workflow": {
         "filename": ".github/workflows/pipeline.yml",
-        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
+        "digest": "sha256:367baaf7ef6952c7d67a097caa5d29386493b2a8a4a3b6f28c092ff5796b6287"
       }
     }
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:2L1F5ASHrxZ3coGVaDPeh4#key-1",
-    "created": "2026-11-19T09:14:22+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..y_R9D15miUoGGJ0KWjyD69T3W1Uer-S3Ul9Mgu-4jxB7BHHLH7_y0CHB6_J1mwZAiTIFmJj0w3n0oTqxSVCkDw"
+    "verificationMethod": "did:sov:WuAZncfGkWM1Qqy8XiGQtY#key-1",
+    "created": "2026-12-26T22:03:50+00:00",
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..hPDf-zDh_jc5_4gt4AKh6nK0TdNbC1SmTmwqHLfjTBFnzHLnYpRkY9109o3J2zSoWNxjbgk7WeJF080GarYmBA"
   }
 }

@@ -3,14 +3,14 @@
     "https://www.w3.org/2018/credentials/v1",
     "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
   ],
-  "id": "urn:uuid:1e814b14-079b-5065-a215-4413eef30242",
+  "id": "urn:uuid:c917c91f-114b-4779-aeec-b2f0ea1fb034",
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
     "DeploymentAuthorized"
   ],
-  "issuer": "did:sov:StAkHWgEdkANmqfc5K1TeD",
-  "issuanceDate": "2026-11-19T10:02:44Z",
+  "issuer": "did:sov:VHeHgcDoHQ55d929swxCtd",
+  "issuanceDate": "2026-12-26T22:10:33Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
     "type": "JsonSchemaValidator2018"
@@ -23,18 +23,18 @@
     },
     "name": "Deployment authorized",
     "artifact": {
-      "id": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
+      "id": "ghcr.io/chain-of-trust-lab/app-verified:1.0.17",
       "type": "Image",
-      "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
+      "digest": "sha256:0e6a8d6e037748f2fbc07dec83bef1dcf27d11d52de4758cec3710ed9dc9857d",
+      "location": "ghcr.io/chain-of-trust-lab/app-verified@sha256:0e6a8d6e037748f2fbc07dec83bef1dcf27d11d52de4758cec3710ed9dc9857d",
       "registry": "https://ghcr.io",
-      "location": "ghcr.io/chain-of-trust-lab/app-verified@sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
       "decision": "Approved",
       "environment": "Production"
     },
     "pipeline": {
-      "id": "19482736105",
+      "id": "52015041293",
       "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/52015041293/attempts/1",
       "attempt": "1",
       "job": {
         "id": "authorize_deployment_gatekeeper",
@@ -42,19 +42,19 @@
       },
       "workflow": {
         "filename": ".github/workflows/pipeline.yml",
-        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
+        "digest": "sha256:367baaf7ef6952c7d67a097caa5d29386493b2a8a4a3b6f28c092ff5796b6287"
       }
     },
     "previousCredential": {
-      "id": "urn:uuid:014b942e-794b-5cb0-a146-e2acd219d176",
-      "credentialDigest": "sha256:7f02c606c5579b68a11eb97fe9160561af434dac08fe19b128e7335f5f8bc147"
+      "id": "urn:uuid:1ea484b0-e9c4-4b31-a423-5a2367de99bd",
+      "credentialDigest": "sha256:ee9a8b7a9f30d976c6d38c699774e10414d93bfe51271ce574896f7a62b56fc4"
     }
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:StAkHWgEdkANmqfc5K1TeD#key-1",
-    "created": "2026-11-19T10:02:44+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..6EDrqjM4igG-sd424HqG87SyxxgkYPznwlsaOK5K0zhsHwoSOdn2rKTcjpPO2pVSyv7b2U6dlYXztUj3cFHmCQ"
+    "verificationMethod": "did:sov:VHeHgcDoHQ55d929swxCtd#key-1",
+    "created": "2026-12-26T22:10:34+00:00",
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..RUpHorCwfrG55O8ugIs9sdCaYx8l8YGsbDqCF4JWDl4tKXv1-K5WaA8WO509aH7Si5dc81wiWs9acIXyfJ0DBA"
   }
 }

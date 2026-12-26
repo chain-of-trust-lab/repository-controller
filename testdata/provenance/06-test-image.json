@@ -3,14 +3,14 @@
     "https://www.w3.org/2018/credentials/v1",
     "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
   ],
-  "id": "urn:uuid:ff3d49df-2c55-5aac-8fea-d84a0f1cfa69",
+  "id": "urn:uuid:d51a55fe-d655-4cdb-b5fd-d3eae98aa9e3",
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
     "ImageTested"
   ],
-  "issuer": "did:sov:VVbMKJiviz6xDx1Vhxen6J",
-  "issuanceDate": "2026-11-19T09:26:57Z",
+  "issuer": "did:sov:PSKiXExnf95ofMeXJrLQek",
+  "issuanceDate": "2026-12-26T22:08:23Z",
   "credentialSchema": {
     "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
     "type": "JsonSchemaValidator2018"
@@ -23,39 +23,39 @@
     },
     "name": "Image tested",
     "artifact": {
-      "id": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
+      "id": "ghcr.io/chain-of-trust-lab/app-verified:1.0.17",
       "type": "Image",
-      "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
+      "digest": "sha256:0e6a8d6e037748f2fbc07dec83bef1dcf27d11d52de4758cec3710ed9dc9857d",
       "test": {
         "name": "image-test-report.json",
         "result": "Passed",
-        "digest": "sha256:0b8bc8898518c173dc17333a3e52e90886fcd4796e0f4bbd7b71595341d6f708"
+        "digest": "sha256:b7ccd8cdc6bc9981bde55e971ee2e48522020fe4c2df56296dd09bf604cb1e08"
       }
     },
     "pipeline": {
-      "id": "19482736105",
+      "id": "52015041293",
       "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/52015041293/attempts/1",
       "attempt": "1",
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:367baaf7ef6952c7d67a097caa5d29386493b2a8a4a3b6f28c092ff5796b6287"
+      },
       "job": {
         "id": "test_image",
         "name": "Test image"
-      },
-      "workflow": {
-        "filename": ".github/workflows/pipeline.yml",
-        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
       }
     },
     "previousCredential": {
-      "id": "urn:uuid:e521c126-a712-5934-9d2a-32548746093a",
-      "credentialDigest": "sha256:d451ac11d134ab05482b1206e388b5c464d497ba78e96de5ae20b90a79c84d0b"
+      "id": "urn:uuid:5650c2e1-5287-4f69-b9f7-327464e66fe6",
+      "credentialDigest": "sha256:ee448ca6e9d6df4ef1890d980ec710e352173e75e5148d69a8a9481e532be35f"
     }
   },
   "proof": {
     "type": "Ed25519Signature2018",
-    "verificationMethod": "did:sov:VVbMKJiviz6xDx1Vhxen6J#key-1",
-    "created": "2026-11-19T09:26:57+00:00",
     "proofPurpose": "assertionMethod",
-    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..bVP2l_zSkXtwxB2xwc5JP--nSz9asQYpRVI0W8pn4j0gtWWj9zVcdwY2Hzpsy7Jg5LAKTMKz_KI6T4-FuFlHAg"
+    "verificationMethod": "did:sov:PSKiXExnf95ofMeXJrLQek#key-1",
+    "created": "2026-12-26T22:08:23+00:00",
+    "jws": "eyJhbGciOiAiRWREU0EiLCAiYjY0IjogZmFsc2UsICJjcml0IjogWyJiNjQiXX0..ljsdWzyljZYhkv3s2OBLNtLf0W8FDXnsIuEmsu98yePqYXvXRK6ap12tpkJOXj3GTpVtZzBT2ny9emVwOorQCQ"
   }
 }

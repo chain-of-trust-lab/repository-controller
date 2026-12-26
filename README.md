@@ -54,10 +54,13 @@ following, in this order:
 1. The credential matches the published provenance JSON Schema.
 2. Its `issuer` is the public DID of the agent that sent it.
 3. The issuer holds both registered role credentials for the credential's type, and the `scope` of the repository's
-   credential and of the repository agent's own credential equals `pipelineRun.repository`.
+   credential and of the repository agent's own credential equals `pipeline.repository`.
 4. The credential is the next step of its run. It follows the run order of provenance/v1. Its `previousCredential`
-   names the run's last credential with the right RFC 8785 `credentialDigest`. It has the same `pipelineRun` and the
-   same artifact as that credential. A build credential instead names the previous artifact in `inputs`.
+   names the run's last credential with the right RFC 8785 `credentialDigest`. It has the same repository, run, attempt
+   and workflow in `pipeline` as the first credential, and only its `job` differs. Its `artifact` has the same `id`,
+   `type` and `digest` as that credential's, and carries forward its `registry`, `location`, `decision` and
+   `environment` when it has them. A build credential instead names the previous artifact exactly in `inputs`. The
+   DeploymentReleased credential also names, in `containerImage`, the image that was authorized.
 
 If every check passes, the controller accepts the credential and stores it once the issuer has signed it. Otherwise it
 sends a problem report with the reason, and the issuer sees the exchange abandoned. The controller handles a run's next
@@ -73,7 +76,7 @@ A verifier receives only the credentials its role needs:
 | Tester | PackageBuilt or ImageBuilt | that credential |
 | Publisher | PackageTested or ImageTested | that credential |
 | Gatekeeper | ImagePublished | ImagePublished |
-| Deployer | the whole Chain of Provenance | ImageApproved |
+| Deployer | the whole Chain of Provenance | DeploymentAuthorized |
 
 A verifier has a role only if it holds both role credentials. Every other request gets a problem report. When the
 request has a `roles` descriptor, the presentation also holds the repository agent's own Release Custodian credential
@@ -95,9 +98,9 @@ A verifier sends a present-proof v2 DIF request with these input descriptors:
     "input_descriptors": [
       {
         "id": "provenance",
-        "schema": [{"uri": "https://chain-of-trust-lab.github.io/contexts/provenance/v1#PackageBuiltCredential"}],
+        "schema": [{"uri": "https://chain-of-trust-lab.github.io/contexts/provenance/v1#PackageBuilt"}],
         "constraints": {"fields": [{
-          "path": ["$.credentialSubject.pipelineRun.id"],
+          "path": ["$.credentialSubject.pipeline.location"],
           "filter": {"const": "https://github.com/<owner>/<repo>/actions/runs/<runId>/attempts/<runAttempt>"}
         }]}
       },

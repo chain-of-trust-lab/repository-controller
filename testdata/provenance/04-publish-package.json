@@ -7,7 +7,7 @@
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
-    "PackagePublishedCredential"
+    "PackagePublished"
   ],
   "issuer": "did:sov:7YuuDKUxHu6tPZKWwGjckm",
   "issuanceDate": "2026-11-19T09:21:40Z",
@@ -16,24 +16,36 @@
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "urn:sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
-    "type": "Package",
-    "name": "pkg:maven/com.github.chain-of-trust-lab/app-verified@0.0.1-32f62178379e",
-    "digest": "sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
-    "step": "publish-package",
-    "location": "https://maven.pkg.github.com/chain-of-trust-lab/app-verified/com/github/chain-of-trust-lab/app-verified/0.0.1-32f62178379e/app-verified-0.0.1-32f62178379e.jar",
-    "registry": "https://maven.pkg.github.com",
+    "issuerRoleCredential": {
+      "type": "Service",
+      "role": "Publisher",
+      "title": "Service - Publisher"
+    },
+    "name": "Package published",
+    "artifact": {
+      "id": "pkg:maven/com.github.chain-of-trust-lab/app-verified@0.0.1-32f62178379e",
+      "type": "Package",
+      "digest": "sha256:0517e61b0f0ac689d20a43ee05f6608c3977d3c20afa71b9969c465fcb0f0a13",
+      "registry": "https://maven.pkg.github.com",
+      "location": "https://maven.pkg.github.com/chain-of-trust-lab/app-verified/com/github/chain-of-trust-lab/app-verified/0.0.1-32f62178379e/app-verified-0.0.1-32f62178379e.jar"
+    },
+    "pipeline": {
+      "id": "19482736105",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "attempt": "1",
+      "job": {
+        "id": "publish_package",
+        "name": "Publish package"
+      },
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
+      }
+    },
     "previousCredential": {
       "id": "urn:uuid:891ded13-7cd8-51d5-b6c8-ebc0116dbcab",
-      "credentialDigest": "sha256:f2d24969aa9f390fce2adad419bd530d87cc4ff85b2fee876bea480f29b54f5b"
-    },
-    "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "workflow": ".github/workflows/pipeline.yml",
-      "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
-      "runId": "19482736105",
-      "runAttempt": "1"
+      "credentialDigest": "sha256:99ee5035b891c9e3bdb072ada18785ba9dca5a407c7de79e65757efe175b3a5d"
     }
   },
   "proof": {

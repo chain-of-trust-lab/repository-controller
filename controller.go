@@ -16,7 +16,7 @@ import (
 const (
 	provenancePrefix       = contextBase + "/provenance/v1#"
 	roleURI                = contextBase + "/role/v1#" + roleType
-	runPath                = "$.credentialSubject.pipelineRun.id"
+	runPath                = "$.credentialSubject.pipeline.location"
 	custodianRole          = "ReleaseCustodian"
 	organizationDescriptor = "organization"
 	repositoryDescriptor   = "repository"
@@ -407,7 +407,7 @@ func (c *controller) checkOffer(w *wallet, offered *credential, sender string) e
 		return fmt.Errorf("the issuer %s is not the agent that sent it (%s)", offered.Issuer, sender)
 	}
 	rule := steps[offered.stepType()]
-	repository := offered.Subject.PipelineRun.Repository
+	repository := offered.Subject.Pipeline.Repository
 	if _, ok := w.authority(offered.Issuer, rule.role, repository); !ok {
 		return fmt.Errorf("%s holds no registered %s role for %s from both the organization and the repository", offered.Issuer, rule.role, repository)
 	}
@@ -460,7 +460,7 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 	if len(chain) == 0 {
 		return nil, fmt.Errorf("no credentials for the run %s", run)
 	}
-	disclosed, err := disclose(chain, requested, w.rolesOf(verifier, chain[0].Subject.PipelineRun.Repository))
+	disclosed, err := disclose(chain, requested, w.rolesOf(verifier, chain[0].Subject.Pipeline.Repository))
 	if err != nil {
 		return nil, err
 	}
@@ -479,7 +479,7 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 		if !wantsRoles {
 			continue
 		}
-		issuer, ok := w.authority(vc.Issuer, steps[vc.stepType()].role, vc.Subject.PipelineRun.Repository)
+		issuer, ok := w.authority(vc.Issuer, steps[vc.stepType()].role, vc.Subject.Pipeline.Repository)
 		if !ok {
 			return nil, fmt.Errorf("the role credentials of %s are missing", vc.Issuer)
 		}

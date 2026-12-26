@@ -7,7 +7,7 @@
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
-    "ImagePublishedCredential"
+    "ImagePublished"
   ],
   "issuer": "did:sov:7YuuDKUxHu6tPZKWwGjckm",
   "issuanceDate": "2026-11-19T09:28:19Z",
@@ -16,24 +16,36 @@
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "urn:sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
-    "type": "DeployableImage",
-    "name": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
-    "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
-    "step": "publish-image",
-    "location": "ghcr.io/chain-of-trust-lab/app-verified@sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
-    "registry": "https://ghcr.io",
+    "issuerRoleCredential": {
+      "type": "Service",
+      "role": "Publisher",
+      "title": "Service - Publisher"
+    },
+    "name": "Image published",
+    "artifact": {
+      "id": "ghcr.io/chain-of-trust-lab/app-verified:0.0.1-32f62178379e",
+      "type": "Image",
+      "digest": "sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064",
+      "registry": "https://ghcr.io",
+      "location": "ghcr.io/chain-of-trust-lab/app-verified@sha256:2a1ec909d4c852ba592b387e6dea0269f3840d9712816e2bcc8fa9c283198064"
+    },
+    "pipeline": {
+      "id": "19482736105",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "attempt": "1",
+      "job": {
+        "id": "publish_image",
+        "name": "Publish image"
+      },
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
+      }
+    },
     "previousCredential": {
       "id": "urn:uuid:ff3d49df-2c55-5aac-8fea-d84a0f1cfa69",
-      "credentialDigest": "sha256:2b5cf9cefba73aea171255f1f77b5929f8f578b2be15bff28dd9a21672cdb2da"
-    },
-    "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
-      "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "workflow": ".github/workflows/pipeline.yml",
-      "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
-      "runId": "19482736105",
-      "runAttempt": "1"
+      "credentialDigest": "sha256:92e4b5d5eb9c33a22d88d15cf277f339a6cae00ba3c87f9fadb4c0e0dba954c4"
     }
   },
   "proof": {

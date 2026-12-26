@@ -21,31 +21,81 @@ type step struct {
 }
 
 var steps = map[string]step{
-	"SourceCommittedCredential":  {role: "AuthorizedMaintainer", artifact: "SourceRevision"},
-	"PackageBuiltCredential":     {role: "Builder", follows: "SourceCommittedCredential", artifact: "Package", namesInput: true},
-	"PackageTestedCredential":    {role: "Tester", follows: "PackageBuiltCredential", artifact: "Package"},
-	"PackagePublishedCredential": {role: "Publisher", follows: "PackageTestedCredential", artifact: "Package"},
-	"ImageBuiltCredential":       {role: "Builder", follows: "PackagePublishedCredential", artifact: "DeployableImage", namesInput: true},
-	"ImageTestedCredential":      {role: "Tester", follows: "ImageBuiltCredential", artifact: "DeployableImage"},
-	"ImagePublishedCredential":   {role: "Publisher", follows: "ImageTestedCredential", artifact: "DeployableImage"},
-	"ImageApprovedCredential":    {role: "Gatekeeper", follows: "ImagePublishedCredential", artifact: "DeployableImage"},
-	"ImageDeployedCredential":    {role: "Deployer", follows: "ImageApprovedCredential", artifact: "DeployableImage"},
+	"SourceCommitted":      {role: "AuthorizedMaintainer", artifact: "SourceRevision"},
+	"PackageBuilt":         {role: "Builder", follows: "SourceCommitted", artifact: "Package", namesInput: true},
+	"PackageTested":        {role: "Tester", follows: "PackageBuilt", artifact: "Package"},
+	"PackagePublished":     {role: "Publisher", follows: "PackageTested", artifact: "Package"},
+	"ImageBuilt":           {role: "Builder", follows: "PackagePublished", artifact: "Image", namesInput: true},
+	"ImageTested":          {role: "Tester", follows: "ImageBuilt", artifact: "Image"},
+	"ImagePublished":       {role: "Publisher", follows: "ImageTested", artifact: "Image"},
+	"DeploymentAuthorized": {role: "Gatekeeper", follows: "ImagePublished", artifact: "Image"},
+	"DeploymentReleased":   {role: "Deployer", follows: "DeploymentAuthorized", artifact: "Image"},
 }
 
-type artifact struct {
-	ID     string `json:"id"`
-	Type   string `json:"type"`
+type testReport struct {
 	Name   string `json:"name"`
+	Result string `json:"result"`
 	Digest string `json:"digest"`
 }
 
-type pipelineRun struct {
-	ID             string `json:"id"`
-	Repository     string `json:"repository"`
-	Workflow       string `json:"workflow"`
-	WorkflowDigest string `json:"workflowDigest"`
-	RunID          string `json:"runId"`
-	RunAttempt     string `json:"runAttempt"`
+type artifact struct {
+	ID             string      `json:"id"`
+	Type           string      `json:"type"`
+	Digest         string      `json:"digest"`
+	Registry       string      `json:"registry"`
+	Location       string      `json:"location"`
+	Test           *testReport `json:"test"`
+	Decision       string      `json:"decision"`
+	Environment    string      `json:"environment"`
+	Resource       string      `json:"resource"`
+	DeployedAt     string      `json:"deployedAt"`
+	ContainerImage string      `json:"containerImage"`
+}
+
+func (a artifact) sameAs(b artifact) bool {
+	if (a.Test == nil) != (b.Test == nil) || (a.Test != nil && *a.Test != *b.Test) {
+		return false
+	}
+	a.Test, b.Test = nil, nil
+	return a == b
+}
+
+func (a artifact) sameIdentity(b artifact) bool {
+	return a.ID == b.ID && a.Type == b.Type && a.Digest == b.Digest
+}
+
+func (a artifact) carriedBy(next artifact) string {
+	for _, f := range []struct{ name, last, next string }{
+		{"registry", a.Registry, next.Registry},
+		{"location", a.Location, next.Location},
+		{"decision", a.Decision, next.Decision},
+		{"environment", a.Environment, next.Environment},
+	} {
+		if f.last != "" && f.last != f.next {
+			return f.name
+		}
+	}
+	return ""
+}
+
+type pipeline struct {
+	ID         string `json:"id"`
+	Repository string `json:"repository"`
+	Location   string `json:"location"`
+	Attempt    string `json:"attempt"`
+	Job        struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"job"`
+	Workflow struct {
+		Filename string `json:"filename"`
+		Digest   string `json:"digest"`
+	} `json:"workflow"`
+}
+
+func (p pipeline) sameRun(o pipeline) bool {
+	return p.ID == o.ID && p.Repository == o.Repository && p.Location == o.Location && p.Attempt == o.Attempt &&
+		p.Workflow == o.Workflow
 }
 
 type link struct {
@@ -60,13 +110,14 @@ type credential struct {
 	Issuer       string
 	IssuanceDate string
 	Subject      struct {
-		artifact
-		Step               string       `json:"step"`
-		Inputs             []artifact   `json:"inputs"`
-		PreviousCredential *link        `json:"previousCredential"`
-		PipelineRun        *pipelineRun `json:"pipelineRun"`
-		Role               string       `json:"role"`
-		Scope              string       `json:"scope"`
+		ID                 string     `json:"id"`
+		Role               string     `json:"role"`
+		Scope              string     `json:"scope"`
+		Name               string     `json:"name"`
+		Artifact           *artifact  `json:"artifact"`
+		Inputs             []artifact `json:"inputs"`
+		PreviousCredential *link      `json:"previousCredential"`
+		Pipeline           *pipeline  `json:"pipeline"`
 	}
 	Proof struct {
 		VerificationMethod string `json:"verificationMethod"`
@@ -96,27 +147,10 @@ func parseCredential(raw json.RawMessage) (*credential, error) {
 	if err := json.Unmarshal(doc.Subject, &c.Subject); err != nil {
 		return nil, fmt.Errorf("credentialSubject: %w", err)
 	}
-	if c.Subject.Type, err = singleSubjectType(doc.Subject, c.Subject.Type); err != nil {
-		return nil, err
-	}
 	if len(doc.Proof) > 0 {
 		_ = json.Unmarshal(doc.Proof, &c.Proof)
 	}
 	return c, nil
-}
-
-func singleSubjectType(subject json.RawMessage, fallback string) (string, error) {
-	var subjectType struct {
-		Type json.RawMessage `json:"type"`
-	}
-	if json.Unmarshal(subject, &subjectType) != nil || len(subjectType.Type) == 0 {
-		return fallback, nil
-	}
-	types, err := oneOrMany(subjectType.Type)
-	if err != nil || len(types) != 1 {
-		return "", errors.New("credentialSubject.type must be one value")
-	}
-	return types[0], nil
 }
 
 func oneOrMany(raw json.RawMessage) ([]string, error) {
@@ -161,10 +195,10 @@ func (c *credential) stepType() string {
 }
 
 func (c *credential) run() string {
-	if c.Subject.PipelineRun == nil {
+	if c.Subject.Pipeline == nil {
 		return ""
 	}
-	return c.Subject.PipelineRun.ID
+	return c.Subject.Pipeline.Location
 }
 
 func orderChain(run []*credential) ([]*credential, error) {
@@ -205,11 +239,14 @@ func checkNext(chain []*credential, offered *credential) error {
 	if !ok {
 		return errors.New("not a provenance step credential")
 	}
-	if offered.Subject.PipelineRun == nil {
-		return errors.New("no pipelineRun")
+	if offered.Subject.Pipeline == nil {
+		return errors.New("no pipeline")
 	}
-	if offered.Subject.Type != rule.artifact {
-		return fmt.Errorf("a %s must be about a %s, not a %s", t, rule.artifact, offered.Subject.Type)
+	if offered.Subject.Artifact == nil {
+		return errors.New("no artifact")
+	}
+	if offered.Subject.Artifact.Type != rule.artifact {
+		return fmt.Errorf("a %s must be about a %s, not a %s", t, rule.artifact, offered.Subject.Artifact.Type)
 	}
 	if rule.follows == "" {
 		if len(chain) > 0 {
@@ -235,21 +272,30 @@ func checkNext(chain []*credential, offered *credential) error {
 	if previous.CredentialDigest != digest {
 		return fmt.Errorf("previousCredential.credentialDigest does not match %s", last.ID)
 	}
-	if *offered.Subject.PipelineRun != *chain[0].Subject.PipelineRun {
-		return errors.New("pipelineRun differs from the run's first credential")
+	if !offered.Subject.Pipeline.sameRun(*chain[0].Subject.Pipeline) {
+		return errors.New("pipeline differs from the run's first credential")
 	}
 	if offered.IssuanceDate < last.IssuanceDate {
 		return errors.New("issued before the run's last credential")
 	}
+	offeredArtifact, lastArtifact := *offered.Subject.Artifact, *last.Subject.Artifact
 	if rule.namesInput {
-		if len(offered.Subject.Inputs) != 1 || offered.Subject.Inputs[0] != last.Subject.artifact {
-			return fmt.Errorf("inputs must be exactly the %s's %s", last.stepType(), last.Subject.Type)
+		if len(offered.Subject.Inputs) != 1 || !offered.Subject.Inputs[0].sameAs(lastArtifact) {
+			return fmt.Errorf("inputs must be exactly the %s's %s", last.stepType(), lastArtifact.Type)
 		}
-		if offered.Subject.ID == last.Subject.ID {
+		if offeredArtifact.ID == lastArtifact.ID || offeredArtifact.Digest == lastArtifact.Digest {
 			return errors.New("a build must produce a new artifact")
 		}
-	} else if offered.Subject.artifact != last.Subject.artifact {
-		return fmt.Errorf("the subject must be the same %s as in the %s", rule.artifact, last.stepType())
+		return nil
+	}
+	if !offeredArtifact.sameIdentity(lastArtifact) {
+		return fmt.Errorf("the artifact must be the same %s as in the %s", rule.artifact, last.stepType())
+	}
+	if field := lastArtifact.carriedBy(offeredArtifact); field != "" {
+		return fmt.Errorf("the %s of the %s must be carried forward unchanged", field, last.stepType())
+	}
+	if t == "DeploymentReleased" && offeredArtifact.ContainerImage != lastArtifact.ID {
+		return fmt.Errorf("the container image %q is not the image %q that was authorized", offeredArtifact.ContainerImage, lastArtifact.ID)
 	}
 	return nil
 }

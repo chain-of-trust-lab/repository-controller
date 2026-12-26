@@ -4,325 +4,1384 @@
   "title": "ProvenanceCredential v1",
   "description": "A W3C verifiable credential that records one pipeline step done to one artifact, linked to the run's previous credential. Terms: https://chain-of-trust-lab.github.io/contexts/provenance/v1. This schema cannot check who issued a credential: the verifier checks the issuer's role credential.",
   "type": "object",
-  "required": ["@context", "id", "type", "issuer", "issuanceDate", "credentialSchema", "credentialSubject"],
+  "required": [
+    "@context",
+    "id",
+    "type",
+    "issuer",
+    "issuanceDate",
+    "credentialSchema",
+    "credentialSubject"
+  ],
   "properties": {
     "@context": {
       "type": "array",
       "prefixItems": [
-        { "const": "https://www.w3.org/2018/credentials/v1" },
-        { "const": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld" }
+        {
+          "const": "https://www.w3.org/2018/credentials/v1"
+        },
+        {
+          "const": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
+        }
       ],
       "minItems": 2
     },
-    "id": { "$ref": "#/$defs/credentialId" },
+    "id": {
+      "$ref": "#/$defs/credentialId"
+    },
     "type": {
       "type": "array",
       "allOf": [
-        { "contains": { "const": "VerifiableCredential" } },
-        { "contains": { "const": "ProvenanceCredential" } },
-        { "contains": { "$ref": "#/$defs/stepCredentialType" }, "minContains": 1, "maxContains": 1 }
+        {
+          "contains": {
+            "const": "VerifiableCredential"
+          }
+        },
+        {
+          "contains": {
+            "const": "ProvenanceCredential"
+          }
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/stepCredentialType"
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
       ]
     },
     "issuer": {
       "description": "The agent of the actor that did the step.",
       "oneOf": [
-        { "$ref": "#/$defs/did" },
-        { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/did" } } }
+        {
+          "$ref": "#/$defs/did"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/did"
+            }
+          }
+        }
       ]
     },
-    "issuanceDate": { "type": "string", "format": "date-time" },
+    "issuanceDate": {
+      "type": "string",
+      "format": "date-time"
+    },
     "credentialSchema": {
       "type": "object",
-      "required": ["id", "type"],
+      "required": [
+        "id",
+        "type"
+      ],
       "properties": {
-        "id": { "const": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json" },
-        "type": { "const": "JsonSchemaValidator2018" }
+        "id": {
+          "const": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json"
+        },
+        "type": {
+          "const": "JsonSchemaValidator2018"
+        }
       }
     },
     "credentialSubject": {
       "type": "object",
-      "description": "The artifact the step acted on.",
-      "required": ["id", "type", "name", "digest", "step", "pipelineRun"],
+      "description": "The step that was done, the artifact it acted on, the pipeline run and job that did it, and the link to the previous credential.",
+      "required": [
+        "issuerRoleCredential",
+        "name",
+        "artifact",
+        "pipeline"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/artifactId" },
-        "type": { "$ref": "#/$defs/artifactType" },
-        "name": { "$ref": "#/$defs/artifactName" },
-        "digest": { "$ref": "#/$defs/digest" },
-        "location": { "description": "Where the publish step put the artifact.", "type": "string", "minLength": 1 },
-        "step": {
-          "enum": [
-            "commit",
-            "build-package",
-            "test-package",
-            "publish-package",
-            "build-image",
-            "test-image",
-            "publish-image",
-            "approve",
-            "deploy"
-          ]
+        "issuerRoleCredential": {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "Human",
+                "Service"
+              ]
+            },
+            "role": {
+              "enum": [
+                "AuthorizedMaintainer",
+                "Builder",
+                "Tester",
+                "Publisher",
+                "Gatekeeper",
+                "Deployer"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact": {
+          "$ref": "#/$defs/artifact"
         },
         "inputs": {
-          "description": "The artifacts the subject was built from.",
+          "description": "The artifacts the subject's artifact was built from.",
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/artifact" }
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "pipeline": {
+          "type": "object",
+          "required": [
+            "id",
+            "repository",
+            "location",
+            "attempt",
+            "job",
+            "workflow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "The GitHub Actions run id.",
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "repository": {
+              "$ref": "#/$defs/repository"
+            },
+            "location": {
+              "description": "The URL of the run attempt.",
+              "type": "string",
+              "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+/attempts/[0-9]+$"
+            },
+            "attempt": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "job": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "workflow": {
+              "type": "object",
+              "required": [
+                "filename",
+                "digest"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "pattern": "^\\.github/workflows/[A-Za-z0-9_.-]+\\.ya?ml$"
+                },
+                "digest": {
+                  "$ref": "#/$defs/sha256"
+                }
+              }
+            }
+          }
         },
         "previousCredential": {
           "type": "object",
-          "required": ["id", "credentialDigest"],
+          "required": [
+            "id",
+            "credentialDigest"
+          ],
           "additionalProperties": false,
           "properties": {
-            "id": { "$ref": "#/$defs/credentialId" },
+            "id": {
+              "$ref": "#/$defs/credentialId"
+            },
             "credentialDigest": {
               "description": "sha256 of the RFC 8785 (JCS) canonical JSON of the previous signed credential, proof included.",
               "$ref": "#/$defs/sha256"
             }
           }
-        },
-        "pipelineRun": {
-          "type": "object",
-          "required": ["id", "repository", "workflow", "workflowDigest", "runId", "runAttempt"],
-          "additionalProperties": false,
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+/attempts/[0-9]+$"
-            },
-            "repository": { "$ref": "#/$defs/repository" },
-            "workflow": { "type": "string", "pattern": "^\\.github/workflows/[A-Za-z0-9_.-]+\\.ya?ml$" },
-            "workflowDigest": { "$ref": "#/$defs/sha256" },
-            "runId": { "type": "string", "pattern": "^[0-9]+$" },
-            "runAttempt": { "type": "string", "pattern": "^[1-9][0-9]*$" }
-          }
-        },
-        "sbomDigest": { "$ref": "#/$defs/sha256" },
-        "result": { "enum": ["Passed", "Failed"] },
-        "reportDigest": { "$ref": "#/$defs/sha256" },
-        "registry": { "type": "string", "pattern": "^https://[A-Za-z0-9.-]+$" },
-        "decision": { "enum": ["Approved", "Rejected"] },
-        "environment": { "enum": ["Staging", "Production"] }
-      },
-      "allOf": [{ "$ref": "#/$defs/artifactRules" }]
+        }
+      }
     }
   },
   "allOf": [
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "SourceCommittedCredential" } } } },
-      "then": {
+      "if": {
+        "$ref": "#/$defs/isType",
         "properties": {
-          "credentialSubject": {
-            "properties": { "step": { "const": "commit" }, "type": { "const": "SourceRevision" } },
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["inputs"] }, { "required": ["previousCredential"] },
-              { "required": ["sbomDigest"] }, { "required": ["result"] }, { "required": ["reportDigest"] },
-              { "required": ["registry"] }, { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
+          "type": {
+            "contains": {
+              "const": "SourceCommitted"
+            }
           }
         }
-      }
-    },
-    {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "PackageBuiltCredential" } } } },
+      },
       "then": {
         "properties": {
           "credentialSubject": {
             "properties": {
-              "step": { "const": "build-package" },
-              "type": { "const": "Package" },
-              "inputs": { "items": { "properties": { "type": { "const": "SourceRevision" } } } }
+              "name": {
+                "const": "Source committed"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Human"
+                  },
+                  "role": {
+                    "const": "AuthorizedMaintainer"
+                  },
+                  "title": {
+                    "const": "Human - Authorized Maintainer"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "SourceRevision"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "attest_commit_maintainer"
+                      },
+                      "name": {
+                        "const": "Attest commit by maintainer"
+                      }
+                    }
+                  }
+                }
+              }
             },
-            "required": ["previousCredential", "inputs", "sbomDigest", "reportDigest"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["result"] }, { "required": ["registry"] },
-              { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
+            "required": [],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "inputs"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousCredential"
+                  ]
+                }
+              ]
+            }
           }
         }
       }
     },
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "PackageTestedCredential" } } } },
-      "then": {
+      "if": {
+        "$ref": "#/$defs/isType",
         "properties": {
-          "credentialSubject": {
-            "properties": { "step": { "const": "test-package" }, "type": { "const": "Package" } },
-            "required": ["previousCredential", "result", "reportDigest"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["inputs"] }, { "required": ["sbomDigest"] },
-              { "required": ["registry"] }, { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
+          "type": {
+            "contains": {
+              "const": "PackageBuilt"
+            }
           }
         }
-      }
-    },
-    {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "PackagePublishedCredential" } } } },
-      "then": {
-        "properties": {
-          "credentialSubject": {
-            "properties": { "step": { "const": "publish-package" }, "type": { "const": "Package" } },
-            "required": ["previousCredential", "location", "registry"],
-            "not": { "anyOf": [
-              { "required": ["inputs"] }, { "required": ["sbomDigest"] }, { "required": ["result"] },
-              { "required": ["reportDigest"] }, { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
-          }
-        }
-      }
-    },
-    {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "ImageBuiltCredential" } } } },
+      },
       "then": {
         "properties": {
           "credentialSubject": {
             "properties": {
-              "step": { "const": "build-image" },
-              "type": { "const": "DeployableImage" },
-              "inputs": { "items": { "properties": { "type": { "const": "Package" } } } }
+              "name": {
+                "const": "Package built"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Builder"
+                  },
+                  "title": {
+                    "const": "Service - Builder"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Package"
+                  }
+                },
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "registry"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "build_package"
+                      },
+                      "name": {
+                        "const": "Build package"
+                      }
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "const": "SourceRevision"
+                    }
+                  }
+                }
+              }
             },
-            "required": ["previousCredential", "inputs"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["sbomDigest"] }, { "required": ["result"] },
-              { "required": ["reportDigest"] }, { "required": ["registry"] }, { "required": ["decision"] },
-              { "required": ["environment"] }
-            ] }
+            "required": [
+              "inputs",
+              "previousCredential"
+            ]
           }
         }
       }
     },
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "ImageTestedCredential" } } } },
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "PackageTested"
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "test-image" }, "type": { "const": "DeployableImage" } },
-            "required": ["previousCredential", "result", "reportDigest"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["inputs"] }, { "required": ["sbomDigest"] },
-              { "required": ["registry"] }, { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
+            "properties": {
+              "name": {
+                "const": "Package tested"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Tester"
+                  },
+                  "title": {
+                    "const": "Service - Tester"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Package"
+                  }
+                },
+                "required": [
+                  "test"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "registry"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "test_package"
+                      },
+                      "name": {
+                        "const": "Test package"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
           }
         }
       }
     },
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "ImagePublishedCredential" } } } },
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "PackagePublished"
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "publish-image" }, "type": { "const": "DeployableImage" } },
-            "required": ["previousCredential", "location", "registry"],
-            "not": { "anyOf": [
-              { "required": ["inputs"] }, { "required": ["sbomDigest"] }, { "required": ["result"] },
-              { "required": ["reportDigest"] }, { "required": ["decision"] }, { "required": ["environment"] }
-            ] }
+            "properties": {
+              "name": {
+                "const": "Package published"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Publisher"
+                  },
+                  "title": {
+                    "const": "Service - Publisher"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Package"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "publish_package"
+                      },
+                      "name": {
+                        "const": "Publish package"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
           }
         }
       }
     },
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "ImageApprovedCredential" } } } },
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "ImageBuilt"
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "approve" }, "type": { "const": "DeployableImage" } },
-            "required": ["previousCredential", "decision", "environment"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["inputs"] }, { "required": ["sbomDigest"] },
-              { "required": ["result"] }, { "required": ["reportDigest"] }, { "required": ["registry"] }
-            ] }
+            "properties": {
+              "name": {
+                "const": "Image built"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Builder"
+                  },
+                  "title": {
+                    "const": "Service - Builder"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Image"
+                  }
+                },
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "registry"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "build_image"
+                      },
+                      "name": {
+                        "const": "Build image"
+                      }
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "const": "Package"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "inputs",
+              "previousCredential"
+            ]
           }
         }
       }
     },
     {
-      "if": { "$ref": "#/$defs/isType", "properties": { "type": { "contains": { "const": "ImageDeployedCredential" } } } },
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "ImageTested"
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
           "credentialSubject": {
-            "properties": { "step": { "const": "deploy" }, "type": { "const": "DeployableImage" } },
-            "required": ["previousCredential", "environment"],
-            "not": { "anyOf": [
-              { "required": ["location"] }, { "required": ["inputs"] }, { "required": ["sbomDigest"] },
-              { "required": ["result"] }, { "required": ["reportDigest"] }, { "required": ["registry"] },
-              { "required": ["decision"] }
-            ] }
+            "properties": {
+              "name": {
+                "const": "Image tested"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Tester"
+                  },
+                  "title": {
+                    "const": "Service - Tester"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Image"
+                  }
+                },
+                "required": [
+                  "test"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "registry"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "test_image"
+                      },
+                      "name": {
+                        "const": "Test image"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "ImagePublished"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credentialSubject": {
+            "properties": {
+              "name": {
+                "const": "Image published"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Publisher"
+                  },
+                  "title": {
+                    "const": "Service - Publisher"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Image"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "publish_image"
+                      },
+                      "name": {
+                        "const": "Publish image"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "DeploymentAuthorized"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credentialSubject": {
+            "properties": {
+              "name": {
+                "const": "Deployment authorized"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Human"
+                  },
+                  "role": {
+                    "const": "Gatekeeper"
+                  },
+                  "title": {
+                    "const": "Human - Gatekeeper"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Image"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location",
+                  "decision",
+                  "environment"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "authorize_deployment_gatekeeper"
+                      },
+                      "name": {
+                        "const": "Authorize deployment by gatekeeper"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "DeploymentReleased"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credentialSubject": {
+            "properties": {
+              "name": {
+                "const": "Deployment released"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Service"
+                  },
+                  "role": {
+                    "const": "Deployer"
+                  },
+                  "title": {
+                    "const": "Service - Deployer"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "Image"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location",
+                  "decision",
+                  "environment",
+                  "resource",
+                  "deployedAt",
+                  "containerImage"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "deploy_image"
+                      },
+                      "name": {
+                        "const": "Deploy image"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "previousCredential"
+            ],
+            "not": {
+              "required": [
+                "inputs"
+              ]
+            }
           }
         }
       }
     }
   ],
   "$defs": {
-    "isType": { "required": ["type"], "properties": { "type": { "type": "array" } } },
+    "isType": {
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "array"
+        }
+      }
+    },
     "stepCredentialType": {
       "enum": [
-        "SourceCommittedCredential",
-        "PackageBuiltCredential",
-        "PackageTestedCredential",
-        "PackagePublishedCredential",
-        "ImageBuiltCredential",
-        "ImageTestedCredential",
-        "ImagePublishedCredential",
-        "ImageApprovedCredential",
-        "ImageDeployedCredential"
+        "SourceCommitted",
+        "PackageBuilt",
+        "PackageTested",
+        "PackagePublished",
+        "ImageBuilt",
+        "ImageTested",
+        "ImagePublished",
+        "DeploymentAuthorized",
+        "DeploymentReleased"
       ]
     },
-    "did": { "type": "string", "pattern": "^did:sov:[1-9A-HJ-NP-Za-km-z]{21,22}$" },
+    "did": {
+      "type": "string",
+      "pattern": "^did:sov:[1-9A-HJ-NP-Za-km-z]{21,22}$"
+    },
     "credentialId": {
       "type": "string",
       "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
-    "repository": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
-    "sha1": { "type": "string", "pattern": "^sha1:[0-9a-f]{40}$" },
-    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-    "digest": { "anyOf": [{ "$ref": "#/$defs/sha1" }, { "$ref": "#/$defs/sha256" }] },
-    "artifactId": { "type": "string", "pattern": "^urn:(git:sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$" },
-    "artifactType": { "enum": ["SourceRevision", "Package", "DeployableImage"] },
-    "artifactName": { "type": "string", "minLength": 1 },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "sha1": {
+      "type": "string",
+      "pattern": "^sha1:[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "digest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha1"
+        },
+        {
+          "$ref": "#/$defs/sha256"
+        }
+      ]
+    },
     "artifact": {
       "type": "object",
-      "required": ["id", "type", "name", "digest"],
+      "required": [
+        "id",
+        "type",
+        "digest"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/artifactId" },
-        "type": { "$ref": "#/$defs/artifactType" },
-        "name": { "$ref": "#/$defs/artifactName" },
-        "digest": { "$ref": "#/$defs/digest" }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "SourceRevision",
+            "Package",
+            "Image"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "registry": {
+          "description": "Where the artifact is kept: the repository, or the package or image registry.",
+          "type": "string",
+          "pattern": "^https://[A-Za-z0-9.-]+(/[A-Za-z0-9_.-]+)*$"
+        },
+        "location": {
+          "description": "The place of the artifact in its registry.",
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "type": "object",
+          "required": [
+            "name",
+            "result",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "result": {
+              "enum": [
+                "Passed",
+                "Failed"
+              ]
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "decision": {
+          "enum": [
+            "Approved",
+            "Rejected"
+          ]
+        },
+        "environment": {
+          "enum": [
+            "Staging",
+            "Production"
+          ]
+        },
+        "resource": {
+          "description": "The Kubernetes resource that runs the image.",
+          "type": "string",
+          "pattern": "^Deployment/[a-z0-9.-]+$"
+        },
+        "deployedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "containerImage": {
+          "description": "The image reference the resource runs.",
+          "type": "string",
+          "minLength": 1
+        }
       },
-      "allOf": [{ "$ref": "#/$defs/artifactRules" }]
-    },
-    "artifactRules": {
-      "description": "A source revision is a git commit, named by its repository URL. A package is named by its Maven purl, an image by its reference. Both are identified by their sha256 digest.",
       "allOf": [
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "SourceRevision" } } },
+          "$ref": "#/$defs/artifactRules"
+        }
+      ]
+    },
+    "artifactRules": {
+      "description": "A source revision is a git commit, a package is named by its Maven purl and an image by its reference. A commit is identified by its sha1 digest, a package and an image by their sha256 digest.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "SourceRevision"
+              }
+            }
+          },
           "then": {
             "properties": {
-              "id": { "pattern": "^urn:git:sha1:" },
-              "digest": { "$ref": "#/$defs/sha1" },
-              "name": { "$ref": "#/$defs/repository" }
+              "id": {
+                "pattern": "^urn:git:sha1:"
+              },
+              "digest": {
+                "$ref": "#/$defs/sha1"
+              }
             }
           }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "Package" } } },
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "Package"
+              }
+            }
+          },
           "then": {
             "properties": {
-              "id": { "pattern": "^urn:sha256:" },
-              "digest": { "$ref": "#/$defs/sha256" },
-              "name": { "pattern": "^pkg:maven/" }
+              "id": {
+                "pattern": "^pkg:maven/"
+              },
+              "digest": {
+                "$ref": "#/$defs/sha256"
+              }
             }
           }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "DeployableImage" } } },
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "Image"
+              }
+            }
+          },
           "then": {
             "properties": {
-              "id": { "pattern": "^urn:sha256:" },
-              "digest": { "$ref": "#/$defs/sha256" },
-              "name": { "pattern": "^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+(:[A-Za-z0-9_.-]+)?$" }
+              "id": {
+                "pattern": "^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+(:[A-Za-z0-9_.-]+)?$"
+              },
+              "digest": {
+                "$ref": "#/$defs/sha256"
+              }
             }
           }
         }

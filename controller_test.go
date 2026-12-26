@@ -249,8 +249,8 @@ func TestTheControllerAgainstAFakeAgent(t *testing.T) {
 		agent.presentations[id] = p
 		return id
 	}
-	granted := request("test", "PackageBuiltCredential")
-	denied := request("build", "PackageBuiltCredential")
+	granted := request("test", "PackageBuilt")
+	denied := request("build", "PackageBuilt")
 	settle(t, c)
 	sent := agent.presentations[granted].sent
 	if sent == nil {

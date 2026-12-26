@@ -105,6 +105,10 @@ func subject(document map[string]any) map[string]any {
 	return document["credentialSubject"].(map[string]any)
 }
 
+func artifactOf(document map[string]any) map[string]any {
+	return subject(document)["artifact"].(map[string]any)
+}
+
 func TestCredentialDigestsLinkTheExampleChain(t *testing.T) {
 	chain := load(t, "testdata/provenance/*.json")
 	for i := 1; i < len(chain); i++ {
@@ -163,26 +167,35 @@ func TestOffersThatAreRejected(t *testing.T) {
 	}{
 		{"sent by another agent", 1, 1, tester, nil, "not the agent that sent it"},
 		{"issuer without the role", 1, 1, tester, func(d map[string]any) { d["issuer"] = tester }, "no registered Builder role"},
-		{"skips a step", 1, 2, tester, nil, "must follow a PackageBuiltCredential"},
+		{"skips a step", 1, 2, tester, nil, "must follow a PackageBuilt"},
 		{"second first credential", 1, 0, chain[0].Issuer, nil, "already has credentials"},
-		{"fork after a stored next", 2, 1, build, nil, "must follow a SourceCommittedCredential"},
+		{"fork after a stored next", 2, 1, build, nil, "must follow a SourceCommitted"},
 		{"wrong digest", 1, 1, build, func(d map[string]any) {
 			subject(d)["previousCredential"].(map[string]any)["credentialDigest"] = "sha256:" + strings.Repeat("0", 64)
 		}, "credentialDigest does not match"},
 		{"other package tested", 2, 2, tester, func(d map[string]any) {
-			subject(d)["digest"] = "sha256:" + strings.Repeat("a", 64)
-			subject(d)["id"] = "urn:sha256:" + strings.Repeat("a", 64)
+			artifactOf(d)["digest"] = "sha256:" + strings.Repeat("a", 64)
+			artifactOf(d)["id"] = "pkg:maven/com.github.chain-of-trust-lab/app-verified@9.9.9"
 		}, "same Package"},
 		{"built from another commit", 1, 1, build, func(d map[string]any) {
 			subject(d)["inputs"].([]any)[0].(map[string]any)["id"] = "urn:git:sha1:" + strings.Repeat("b", 40)
 		}, "inputs must be exactly"},
 		{"run of another target app", 0, 0, chain[0].Issuer, func(d map[string]any) {
-			subject(d)["pipelineRun"].(map[string]any)["repository"] = peerRepository
+			subject(d)["pipeline"].(map[string]any)["repository"] = peerRepository
 		}, "role for " + peerRepository},
 		{"other run", 1, 1, build, func(d map[string]any) {
-			subject(d)["pipelineRun"].(map[string]any)["runAttempt"] = "2"
-		}, "pipelineRun differs"},
-		{"no unit-test report", 1, 1, build, func(d map[string]any) { delete(subject(d), "reportDigest") }, "JSON Schema"},
+			subject(d)["pipeline"].(map[string]any)["attempt"] = "2"
+		}, "pipeline differs"},
+		{"no test report", 2, 2, tester, func(d map[string]any) { delete(artifactOf(d), "test") }, "JSON Schema"},
+		{"published image moved", 7, 7, chain[7].Issuer, func(d map[string]any) {
+			artifactOf(d)["location"] = "ghcr.io/chain-of-trust-lab/app-verified@sha256:" + strings.Repeat("c", 64)
+		}, "location of the ImagePublished must be carried forward"},
+		{"deployed to another environment", 8, 8, chain[8].Issuer, func(d map[string]any) {
+			artifactOf(d)["environment"] = "Staging"
+		}, "environment of the DeploymentAuthorized must be carried forward"},
+		{"deployed another image", 8, 8, chain[8].Issuer, func(d map[string]any) {
+			artifactOf(d)["containerImage"] = "ghcr.io/chain-of-trust-lab/app-verified:other"
+		}, "that was authorized"},
 		{"undefined field", 1, 1, build, func(d map[string]any) { subject(d)["buildHost"] = "x" }, "JSON Schema"},
 	}
 	for _, tc := range cases {
@@ -239,17 +252,17 @@ func TestDisclose(t *testing.T) {
 		refused     bool
 		want        int
 	}{
-		{"tester gets the package build", 2, "PackageBuiltCredential", []string{"Tester"}, false, 1},
-		{"builder gets the commit", 1, "SourceCommittedCredential", []string{"Builder"}, false, 1},
-		{"builder gets the published package", 4, "PackagePublishedCredential", []string{"Builder"}, false, 1},
-		{"gatekeeper gets the published image", 7, "ImagePublishedCredential", []string{"Gatekeeper"}, false, 1},
+		{"tester gets the package build", 2, "PackageBuilt", []string{"Tester"}, false, 1},
+		{"builder gets the commit", 1, "SourceCommitted", []string{"Builder"}, false, 1},
+		{"builder gets the published package", 4, "PackagePublished", []string{"Builder"}, false, 1},
+		{"gatekeeper gets the published image", 7, "ImagePublished", []string{"Gatekeeper"}, false, 1},
 		{"deployer gets the approved chain", 8, provenanceType, []string{"Deployer"}, false, 8},
-		{"tester may not read the commit", 1, "SourceCommittedCredential", []string{"Tester"}, true, 0},
-		{"publisher may not read the package build", 2, "PackageBuiltCredential", []string{"Publisher"}, true, 0},
+		{"tester may not read the commit", 1, "SourceCommitted", []string{"Tester"}, true, 0},
+		{"publisher may not read the package build", 2, "PackageBuilt", []string{"Publisher"}, true, 0},
 		{"a stage may not read the whole chain", 8, provenanceType, []string{"Builder"}, true, 0},
 		{"deployer before approval", 7, provenanceType, []string{"Deployer"}, true, 0},
-		{"no role", 2, "PackageBuiltCredential", nil, true, 0},
-		{"predecessor no longer last", 3, "PackageBuiltCredential", []string{"Tester"}, true, 0},
+		{"no role", 2, "PackageBuilt", nil, true, 0},
+		{"predecessor no longer last", 3, "PackageBuilt", []string{"Tester"}, true, 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -272,11 +285,11 @@ func TestDisclose(t *testing.T) {
 
 func TestStepPositionFollowsTheRunOrder(t *testing.T) {
 	position := func(t string) int { return stepPosition(&credential{Types: []string{"VerifiableCredential", t}}) }
-	if got := position("SourceCommittedCredential"); got != 0 {
-		t.Errorf("SourceCommittedCredential at %d, want 0", got)
+	if got := position("SourceCommitted"); got != 0 {
+		t.Errorf("SourceCommitted at %d, want 0", got)
 	}
-	if got := position("ImageDeployedCredential"); got != len(steps)-1 {
-		t.Errorf("ImageDeployedCredential at %d, want %d", got, len(steps)-1)
+	if got := position("DeploymentReleased"); got != len(steps)-1 {
+		t.Errorf("DeploymentReleased at %d, want %d", got, len(steps)-1)
 	}
 	if got := position("SomethingElse"); got != len(steps) {
 		t.Errorf("an unknown type at %d, want %d", got, len(steps))

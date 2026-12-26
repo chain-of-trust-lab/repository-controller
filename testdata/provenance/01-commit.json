@@ -7,7 +7,7 @@
   "type": [
     "VerifiableCredential",
     "ProvenanceCredential",
-    "SourceCommittedCredential"
+    "SourceCommitted"
   ],
   "issuer": "did:sov:2L1F5ASHrxZ3coGVaDPeh4",
   "issuanceDate": "2026-11-19T09:14:22Z",
@@ -16,18 +16,32 @@
     "type": "JsonSchemaValidator2018"
   },
   "credentialSubject": {
-    "id": "urn:git:sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
-    "type": "SourceRevision",
-    "name": "https://github.com/chain-of-trust-lab/app-verified",
-    "digest": "sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
-    "step": "commit",
-    "pipelineRun": {
-      "id": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+    "issuerRoleCredential": {
+      "type": "Human",
+      "role": "AuthorizedMaintainer",
+      "title": "Human - Authorized Maintainer"
+    },
+    "name": "Source committed",
+    "artifact": {
+      "id": "urn:git:sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+      "type": "SourceRevision",
+      "digest": "sha1:32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91",
+      "registry": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/commit/32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91"
+    },
+    "pipeline": {
+      "id": "19482736105",
       "repository": "https://github.com/chain-of-trust-lab/app-verified",
-      "workflow": ".github/workflows/pipeline.yml",
-      "workflowDigest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218",
-      "runId": "19482736105",
-      "runAttempt": "1"
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/19482736105/attempts/1",
+      "attempt": "1",
+      "job": {
+        "id": "attest_commit_maintainer",
+        "name": "Attest commit by maintainer"
+      },
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:210ceb8c3a3d9e1fbc7e9ce77bad7dc27ea92bacfe4dc484ff8ae74e14052218"
+      }
     }
   },
   "proof": {

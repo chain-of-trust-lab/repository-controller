@@ -6,10 +6,10 @@ import (
 )
 
 var disclosableTo = map[string][]string{
-	"Builder":    {"SourceCommittedCredential", "PackagePublishedCredential"},
-	"Tester":     {"PackageBuiltCredential", "ImageBuiltCredential"},
-	"Publisher":  {"PackageTestedCredential", "ImageTestedCredential"},
-	"Gatekeeper": {"ImagePublishedCredential"},
+	"Builder":    {"SourceCommitted", "PackagePublished"},
+	"Tester":     {"PackageBuilt", "ImageBuilt"},
+	"Publisher":  {"PackageTested", "ImageTested"},
+	"Gatekeeper": {"ImagePublished"},
 }
 
 const deployer = "Deployer"
@@ -23,7 +23,7 @@ func disclose(chain []*credential, requested string, verifierRoles []string) ([]
 		if !slices.Contains(verifierRoles, deployer) {
 			return nil, fmt.Errorf("only a %s may receive the whole Chain of Provenance", deployer)
 		}
-		if last.stepType() != "ImageApprovedCredential" {
+		if last.stepType() != "DeploymentAuthorized" {
 			return nil, fmt.Errorf("the run is at %s, not approved yet", last.stepType())
 		}
 		return chain, nil

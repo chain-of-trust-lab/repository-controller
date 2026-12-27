@@ -62,6 +62,9 @@ following, in this order:
    `environment` when it has them. A build credential instead names the previous artifact exactly in `inputs`. The
    DeploymentReleased credential also names, in `containerImage`, the image that was authorized.
 
+5. A commit has one verdict. A `SourceRejected` credential is the only credential of its run, a commit with a
+   `SourceCommitted` cannot be rejected, and a rejected commit cannot be attested.
+
 If every check passes, the controller accepts the credential and stores it once the issuer has signed it. Otherwise it
 sends a problem report with the reason, and the issuer sees the exchange abandoned. The controller handles a run's next
 offer only after it has stored the previous credential, so each run is one linked chain.
@@ -73,6 +76,7 @@ A verifier receives only the credentials its role needs:
 | Verifier's role | Receives | When the run's last credential is |
 |---|---|---|
 | Builder | SourceCommitted or PackagePublished | that credential |
+| Builder | SourceRejected, asked by commit | the commit was rejected in any run |
 | Tester | PackageBuilt or ImageBuilt | that credential |
 | Publisher | PackageTested or ImageTested | that credential |
 | Gatekeeper | ImagePublished | ImagePublished |
@@ -115,7 +119,8 @@ A verifier sends a present-proof v2 DIF request with these input descriptors:
 ```
 
 The `provenance` descriptor names the expected type and the run. The Deploy stage names `ProvenanceCredential` as the
-type. The `roles` descriptor is optional.
+type. A request for `SourceRejected` names the commit in `$.credentialSubject.artifact.id` instead of the run. The
+`roles` descriptor is optional.
 
 Every descriptor needs `constraints.fields`. ACA-Py 1.6.2 fails with a 500 when it answers a descriptor without them,
 so the controller refuses such a request with a problem report. For the same reason, the controller's own role request

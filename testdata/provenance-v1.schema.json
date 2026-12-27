@@ -278,6 +278,122 @@
                   "anyOf": [
                     {
                       "required": [
+                        "reason"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "test"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "decision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "environment"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resource"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deployedAt"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "containerImage"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "pipeline": {
+                "properties": {
+                  "job": {
+                    "properties": {
+                      "id": {
+                        "const": "attest_commit_maintainer"
+                      },
+                      "name": {
+                        "const": "Attest commit by maintainer"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "inputs"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousCredential"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "$ref": "#/$defs/isType",
+        "properties": {
+          "type": {
+            "contains": {
+              "const": "SourceRejected"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credentialSubject": {
+            "properties": {
+              "name": {
+                "const": "Source rejected"
+              },
+              "issuerRoleCredential": {
+                "properties": {
+                  "type": {
+                    "const": "Human"
+                  },
+                  "role": {
+                    "const": "AuthorizedMaintainer"
+                  },
+                  "title": {
+                    "const": "Human - Authorized Maintainer"
+                  }
+                }
+              },
+              "artifact": {
+                "properties": {
+                  "type": {
+                    "const": "SourceRevision"
+                  }
+                },
+                "required": [
+                  "registry",
+                  "location",
+                  "reason"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
                         "test"
                       ]
                     },
@@ -391,6 +507,11 @@
                     {
                       "required": [
                         "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "reason"
                       ]
                     },
                     {
@@ -512,6 +633,11 @@
                     },
                     {
                       "required": [
+                        "reason"
+                      ]
+                    },
+                    {
+                      "required": [
                         "decision"
                       ]
                     },
@@ -608,6 +734,11 @@
                 ],
                 "not": {
                   "anyOf": [
+                    {
+                      "required": [
+                        "reason"
+                      ]
+                    },
                     {
                       "required": [
                         "test"
@@ -716,6 +847,11 @@
                     {
                       "required": [
                         "location"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "reason"
                       ]
                     },
                     {
@@ -837,6 +973,11 @@
                     },
                     {
                       "required": [
+                        "reason"
+                      ]
+                    },
+                    {
+                      "required": [
                         "decision"
                       ]
                     },
@@ -933,6 +1074,11 @@
                 ],
                 "not": {
                   "anyOf": [
+                    {
+                      "required": [
+                        "reason"
+                      ]
+                    },
                     {
                       "required": [
                         "test"
@@ -1040,6 +1186,11 @@
                   "anyOf": [
                     {
                       "required": [
+                        "reason"
+                      ]
+                    },
+                    {
+                      "required": [
                         "test"
                       ]
                     },
@@ -1138,6 +1289,11 @@
                   "anyOf": [
                     {
                       "required": [
+                        "reason"
+                      ]
+                    },
+                    {
+                      "required": [
                         "test"
                       ]
                     }
@@ -1186,6 +1342,7 @@
     "stepCredentialType": {
       "enum": [
         "SourceCommitted",
+        "SourceRejected",
         "PackageBuilt",
         "PackageTested",
         "PackagePublished",
@@ -1256,6 +1413,11 @@
         },
         "location": {
           "description": "The place of the artifact in its registry.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "description": "Why the maintainer rejected the commit.",
           "type": "string",
           "minLength": 1
         },

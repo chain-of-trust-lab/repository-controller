@@ -6,7 +6,7 @@ import (
 )
 
 var disclosableTo = map[string][]string{
-	"Builder":    {"SourceCommitted", "PackagePublished"},
+	"Builder":    {"SourceCommitted", "SourceRejected", "PackagePublished"},
 	"Tester":     {"PackageBuilt", "ImageBuilt"},
 	"Publisher":  {"PackageTested", "ImageTested"},
 	"Gatekeeper": {"ImagePublished"},

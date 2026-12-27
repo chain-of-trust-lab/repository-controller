@@ -1,0 +1,48 @@
+{
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://chain-of-trust-lab.github.io/contexts/provenance/v1.jsonld"
+  ],
+  "id": "urn:uuid:7f2d9a41-3c5e-4b8a-9d16-2a7c4e8b1f03",
+  "type": [
+    "VerifiableCredential",
+    "ProvenanceCredential",
+    "SourceRejected"
+  ],
+  "issuer": "did:sov:WuAZncfGkWM1Qqy8XiGQtY",
+  "issuanceDate": "2026-12-26T22:03:49Z",
+  "credentialSchema": {
+    "id": "https://chain-of-trust-lab.github.io/contexts/provenance/v1.schema.json",
+    "type": "JsonSchemaValidator2018"
+  },
+  "credentialSubject": {
+    "issuerRoleCredential": {
+      "type": "Human",
+      "role": "AuthorizedMaintainer",
+      "title": "Human - Authorized Maintainer"
+    },
+    "name": "Source rejected",
+    "artifact": {
+      "id": "urn:git:sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
+      "type": "SourceRevision",
+      "digest": "sha1:b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
+      "registry": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/commit/b8035eb97d9c4abf8fa3550e562f7c32b536aeff",
+      "reason": "The maintainer did not write this commit."
+    },
+    "pipeline": {
+      "id": "52015041293",
+      "repository": "https://github.com/chain-of-trust-lab/app-verified",
+      "location": "https://github.com/chain-of-trust-lab/app-verified/actions/runs/52015041293/attempts/1",
+      "attempt": "1",
+      "job": {
+        "id": "attest_commit_maintainer",
+        "name": "Attest commit by maintainer"
+      },
+      "workflow": {
+        "filename": ".github/workflows/pipeline.yml",
+        "digest": "sha256:367baaf7ef6952c7d67a097caa5d29386493b2a8a4a3b6f28c092ff5796b6287"
+      }
+    }
+  }
+}

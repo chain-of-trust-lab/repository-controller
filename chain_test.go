@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"os"
@@ -288,13 +289,73 @@ func TestStepPositionFollowsTheRunOrder(t *testing.T) {
 	if got := position("SourceCommitted"); got != 0 {
 		t.Errorf("SourceCommitted at %d, want 0", got)
 	}
-	if got := position("DeploymentReleased"); got != len(steps)-1 {
-		t.Errorf("DeploymentReleased at %d, want %d", got, len(steps)-1)
+	if got := position("DeploymentReleased"); got != 8 {
+		t.Errorf("DeploymentReleased at %d, want 8", got)
 	}
 	if got := position("SomethingElse"); got != len(steps) {
 		t.Errorf("an unknown type at %d, want %d", got, len(steps))
 	}
 	if got := stepPosition(nil); got != len(steps) {
 		t.Errorf("no credential at %d, want %d", got, len(steps))
+	}
+}
+
+func TestARejectionIsOnePermanentVerdictPerCommit(t *testing.T) {
+	c := testController(t)
+	committed := load(t, "testdata/provenance/*.json")[0]
+	rejected := load(t, "testdata/rejected/*.json")[0]
+	nextRun := func(d map[string]any) {
+		p := subject(d)["pipeline"].(map[string]any)
+		p["attempt"] = "2"
+		p["location"] = strings.Replace(p["location"].(string), "/attempts/1", "/attempts/2", 1)
+	}
+	cases := []struct {
+		name    string
+		stored  *credential
+		offered *credential
+		reason  string
+	}{
+		{"a new commit is rejected", nil, rejected, ""},
+		{"a rejected commit is rejected again in another run", rejected, offer(t, rejected, nextRun), ""},
+		{"a rejected commit is attested", rejected, offer(t, committed, nextRun), "already has a SourceRejected"},
+		{"an attested commit is rejected", committed, offer(t, rejected, nextRun), "already has a SourceCommitted"},
+		{"an attested run is rejected", committed, rejected, "already has credentials"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			w := exampleWallet(t)
+			if tc.stored != nil {
+				w.provenance = []*credential{tc.stored}
+			}
+			err := c.checkOffer(w, offer(t, tc.offered, nil), tc.offered.Issuer)
+			if tc.reason == "" && err != nil || tc.reason != "" && (err == nil || !strings.Contains(err.Error(), tc.reason)) {
+				t.Fatalf("got %v, want %q", err, tc.reason)
+			}
+		})
+	}
+}
+
+func TestNothingFollowsARejection(t *testing.T) {
+	c := testController(t)
+	chain := load(t, "testdata/provenance/*.json")
+	rejected := load(t, "testdata/rejected/*.json")[0]
+	err := c.checkOffer(exampleWallet(t, rejected), offer(t, chain[1], nil), chain[1].Issuer)
+	if err == nil || !strings.Contains(err.Error(), "must follow a SourceCommitted") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestARejectionIsFoundByItsCommit(t *testing.T) {
+	rejected := load(t, "testdata/rejected/*.json")[0]
+	w := exampleWallet(t, rejected)
+	got, err := w.requestedChain(sourceRejected, "", rejected.commit())
+	if err != nil || len(got) != 1 || got[0] != rejected {
+		t.Fatalf("got %d (%v)", len(got), err)
+	}
+	if _, err := w.requestedChain(sourceRejected, "", "urn:git:sha1:"+strings.Repeat("0", 40)); !errors.Is(err, errNotRejected) {
+		t.Fatalf("got %v, want errNotRejected", err)
+	}
+	if _, err := disclose(got, sourceRejected, []string{"Builder"}); err != nil {
+		t.Fatal(err)
 	}
 }

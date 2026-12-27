@@ -17,6 +17,7 @@ const (
 	provenancePrefix       = contextBase + "/provenance/v1#"
 	roleURI                = contextBase + "/role/v1#" + roleType
 	runPath                = "$.credentialSubject.pipeline.location"
+	commitPath             = "$.credentialSubject.artifact.id"
 	custodianRole          = "ReleaseCustodian"
 	organizationDescriptor = "organization"
 	repositoryDescriptor   = "repository"
@@ -311,6 +312,7 @@ func (c *controller) registerRole(ctx context.Context, w *wallet, exchange prese
 
 func (c *controller) decideOffers(ctx context.Context, w *wallet, senders map[string]string) error {
 	awaitingSigned := map[string]bool{}
+	undecidedCommits := map[string]bool{}
 	for _, state := range []string{"request-sent", "credential-received"} {
 		exchanges, err := c.agent.credentialExchanges(ctx, state)
 		if err != nil {
@@ -322,6 +324,7 @@ func (c *controller) decideOffers(ctx context.Context, w *wallet, senders map[st
 				continue
 			}
 			awaitingSigned[offered.run()] = true
+			undecidedCommits[offered.verdictKey()] = true
 			if state == "credential-received" {
 				if err := c.agent.credentialAction(ctx, exchange.ID, "store", nil); err != nil {
 					return err
@@ -342,7 +345,7 @@ func (c *controller) decideOffers(ctx context.Context, w *wallet, senders map[st
 		if offered == nil {
 			continue
 		}
-		if awaitingSigned[offered.run()] {
+		if awaitingSigned[offered.run()] || (offered.verdictKey() != "" && undecidedCommits[offered.verdictKey()]) {
 			continue
 		}
 		if err := c.checkOffer(w, offered, senders[exchange.ConnectionID]); err != nil {
@@ -356,6 +359,7 @@ func (c *controller) decideOffers(ctx context.Context, w *wallet, senders map[st
 			return err
 		}
 		awaitingSigned[offered.run()] = true
+		undecidedCommits[offered.verdictKey()] = true
 		c.log.Info("accepted", "type", offered.stepType(), "id", offered.ID, "issuer", offered.Issuer, "run", offered.run())
 	}
 	return nil
@@ -415,7 +419,10 @@ func (c *controller) checkOffer(w *wallet, offered *credential, sender string) e
 	if err != nil {
 		return err
 	}
-	return checkNext(chain, offered)
+	if err := checkNext(chain, offered); err != nil {
+		return err
+	}
+	return checkVerdict(w, offered)
 }
 
 func (c *controller) answerRequests(ctx context.Context, w *wallet, senders map[string]string) error {
@@ -427,7 +434,11 @@ func (c *controller) answerRequests(ctx context.Context, w *wallet, senders map[
 		verifier := senders[exchange.ConnectionID]
 		body, err := c.presentation(w, exchange, verifier)
 		if err != nil {
-			c.log.Warn("presentation refused", "verifier", verifier, "reason", err)
+			level := slog.LevelWarn
+			if errors.Is(err, errNotRejected) {
+				level = slog.LevelInfo
+			}
+			c.log.Log(ctx, level, "presentation refused", "verifier", verifier, "reason", err)
 			if err := c.agent.presentationAction(ctx, exchange.ID, "problem-report", map[string]string{"description": err.Error()}, nil); err != nil {
 				return err
 			}
@@ -449,16 +460,13 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 	if verifier == "" {
 		return nil, errors.New("the verifier did not connect with a public DID")
 	}
-	requested, run, wantsRoles, err := parseRequest(request.Definition)
+	requested, run, commit, wantsRoles, err := parseRequest(request.Definition)
 	if err != nil {
 		return nil, err
 	}
-	chain, err := orderChain(w.run(run))
+	chain, err := w.requestedChain(requested, run, commit)
 	if err != nil {
 		return nil, err
-	}
-	if len(chain) == 0 {
-		return nil, fmt.Errorf("no credentials for the run %s", run)
 	}
 	disclosed, err := disclose(chain, requested, w.rolesOf(verifier, chain[0].Subject.Pipeline.Repository))
 	if err != nil {
@@ -489,38 +497,63 @@ func (c *controller) presentation(w *wallet, exchange presentationExchange, veri
 	return map[string]any{"dif": map[string]any{"issuer_id": c.self, "record_ids": recordIDs}}, nil
 }
 
-func parseRequest(definition presentationDefinition) (requested, run string, wantsRoles bool, err error) {
+func (w *wallet) requestedChain(requested, run, commit string) ([]*credential, error) {
+	if requested == sourceRejected {
+		custodian, _ := w.custodian()
+		rejection := w.verdict(sourceRejected, commit, custodian.scope)
+		if rejection == nil {
+			return nil, fmt.Errorf("%w: %s", errNotRejected, commit)
+		}
+		return []*credential{rejection}, nil
+	}
+	chain, err := orderChain(w.run(run))
+	if err == nil && len(chain) == 0 {
+		err = fmt.Errorf("no credentials for the run %s", run)
+	}
+	return chain, err
+}
+
+func parseRequest(definition presentationDefinition) (requested, run, commit string, wantsRoles bool, err error) {
 	for _, descriptor := range definition.Descriptors {
 		if len(descriptor.Constraints.Fields) == 0 {
-			return "", "", false, fmt.Errorf("the input descriptor %q has no constraints.fields", descriptor.ID)
+			return "", "", "", false, fmt.Errorf("the input descriptor %q has no constraints.fields", descriptor.ID)
 		}
 		switch descriptor.ID {
 		case "provenance":
 			if len(descriptor.Schema) != 1 || !strings.HasPrefix(descriptor.Schema[0].URI, provenancePrefix) {
-				return "", "", false, errors.New("the provenance descriptor must name one provenance/v1 type")
+				return "", "", "", false, errors.New("the provenance descriptor must name one provenance/v1 type")
 			}
 			requested = strings.TrimPrefix(descriptor.Schema[0].URI, provenancePrefix)
 			for _, field := range descriptor.Constraints.Fields {
-				if slices.Contains(field.Path, runPath) && field.Filter != nil {
+				if field.Filter == nil {
+					continue
+				}
+				if slices.Contains(field.Path, runPath) {
 					run, _ = field.Filter.Const.(string)
+				}
+				if slices.Contains(field.Path, commitPath) {
+					commit, _ = field.Filter.Const.(string)
 				}
 			}
 		case "roles":
 			if len(descriptor.Schema) != 1 || descriptor.Schema[0].URI != roleURI {
-				return "", "", false, errors.New("the roles descriptor must name RoleCredential")
+				return "", "", "", false, errors.New("the roles descriptor must name RoleCredential")
 			}
 			wantsRoles = true
 		default:
-			return "", "", false, fmt.Errorf("unknown input descriptor %q", descriptor.ID)
+			return "", "", "", false, fmt.Errorf("unknown input descriptor %q", descriptor.ID)
 		}
 	}
-	if requested == "" || run == "" {
-		return "", "", false, fmt.Errorf("the request must name a type and a run (%s)", runPath)
+	if requested == sourceRejected && commit == "" {
+		return "", "", "", false, fmt.Errorf("a request for a %s must name the commit (%s)", sourceRejected, commitPath)
+	}
+	if requested == "" || (requested != sourceRejected && run == "") {
+		return "", "", "", false, fmt.Errorf("the request must name a type and a run (%s)", runPath)
 	}
 	if _, ok := steps[requested]; !ok && requested != provenanceType {
-		return "", "", false, fmt.Errorf("unknown type %s", requested)
+		return "", "", "", false, fmt.Errorf("unknown type %s", requested)
 	}
-	return requested, run, wantsRoles, nil
+	return requested, run, commit, wantsRoles, nil
 }
 
 func newID() string {

@@ -332,7 +332,7 @@ func TestARequestWithoutConstraintsIsRefused(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"input_descriptors":[{"id":"roles","schema":[{"uri":"`+roleURI+`"}]}]}`), &definition); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := parseRequest(definition); err == nil || !strings.Contains(err.Error(), "constraints.fields") {
+	if _, _, _, _, err := parseRequest(definition); err == nil || !strings.Contains(err.Error(), "constraints.fields") {
 		t.Fatalf("parseRequest() error = %v, want one about constraints.fields", err)
 	}
 }

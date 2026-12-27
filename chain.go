@@ -22,6 +22,7 @@ type step struct {
 
 var steps = map[string]step{
 	"SourceCommitted":      {role: "AuthorizedMaintainer", artifact: "SourceRevision"},
+	"SourceRejected":       {role: "AuthorizedMaintainer", artifact: "SourceRevision"},
 	"PackageBuilt":         {role: "Builder", follows: "SourceCommitted", artifact: "Package", namesInput: true},
 	"PackageTested":        {role: "Tester", follows: "PackageBuilt", artifact: "Package"},
 	"PackagePublished":     {role: "Publisher", follows: "PackageTested", artifact: "Package"},
@@ -44,6 +45,7 @@ type artifact struct {
 	Digest         string      `json:"digest"`
 	Registry       string      `json:"registry"`
 	Location       string      `json:"location"`
+	Reason         string      `json:"reason"`
 	Test           *testReport `json:"test"`
 	Decision       string      `json:"decision"`
 	Environment    string      `json:"environment"`
